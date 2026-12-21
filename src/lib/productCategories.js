@@ -16,17 +16,21 @@ export function publicCategories(doc) {
 
 export function categoryMenuItem(item, doc) {
   if (item?.path !== '/products' && item?.label !== 'Products') return item
-  const existing = (item.children || []).filter((section) => section.title !== 'Categories')
+  const existing = (item.children || [])
+    .filter((section) => section.title !== 'Categories' && section.title !== 'Browse')
+    .map((section) => ({
+      ...section,
+      links: (section.links || []).filter((link) => link.label !== 'All Products'),
+    }))
+    .filter((section) => section.links.length)
+  const categoryLinks = productCategories(doc).map((name) => ({
+    label: name,
+    path: `/products?cat=${encodeURIComponent(name)}`,
+  }))
   return {
     ...item,
     children: [
-      {
-        title: 'Categories',
-        links: productCategories(doc).map((name) => ({
-          label: name,
-          path: `/products?cat=${encodeURIComponent(name)}`,
-        })),
-      },
+      ...(categoryLinks.length ? [{ title: '', links: categoryLinks }] : []),
       ...existing,
     ],
   }

@@ -12,12 +12,6 @@
             { "label": "TOPBAR 50000 Puffs", "path": "/products/topbar-50000-puffs" },
             { "label": "TOPBAR 60000 Puffs", "path": "/products/topbar-60000-puffs" }
           ]
-        },
-        {
-          "title": "Browse",
-          "links": [
-            { "label": "All Products", "path": "/products" }
-          ]
         }
       ]
     },

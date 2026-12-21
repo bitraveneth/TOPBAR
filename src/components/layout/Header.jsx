@@ -97,9 +97,9 @@ function Header() {
 
                 {item.children && activeMega === item.label && (
                   <div className="mega-menu" style={{ gridTemplateColumns: `repeat(${Math.min(item.children.length, 3)}, 1fr)` }}>
-                    {item.children.map((section) => (
-                      <div key={section.title}>
-                        <h4>{section.title}</h4>
+                    {item.children.map((section, sectionIndex) => (
+                      <div key={section.title || `menu-section-${sectionIndex}`}>
+                        {section.title ? <h4>{section.title}</h4> : null}
                         <ul>
                           {section.links.map((link) => (
                             <li key={link.label}>

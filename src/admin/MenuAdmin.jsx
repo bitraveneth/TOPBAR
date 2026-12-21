@@ -75,7 +75,7 @@ export default function MenuAdmin() {
       <header className="admin-page__head">
         <div>
           <h1>Menu</h1>
-          <p>Edit the website menu. Categories appear inside Products, and the other product names stay as they are.</p>
+          <p>Edit the website menu. Names added on the Categories page show inside Products, and the other product names stay as they are.</p>
         </div>
         <div className="admin-page__actions">
           <Link className="admin-btn admin-btn--ghost" to="/admin/categories">Categories</Link>
@@ -86,8 +86,8 @@ export default function MenuAdmin() {
       {savedNote ? <p className="admin-note">{savedNote}</p> : null}
 
       <section className="cms-card">
-        <h2>Products menu categories</h2>
-        <p className="media-field__hint">These categories show inside the Products menu. Add a new one on the Categories page.</p>
+        <h2>Products menu</h2>
+        <p className="media-field__hint">These names show inside the Products menu. Add a new one on the Categories page.</p>
         <div className="category-picks">
           {categories.map((name) => <span key={name} className="category-pick">{name}</span>)}
         </div>
