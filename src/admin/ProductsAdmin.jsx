@@ -95,31 +95,31 @@ export default function ProductsAdmin() {
       <header className="admin-page__head">
         <div>
           <h1>Products</h1>
-          <p>Edit a product, deactivate it to hide it from the website, or delete it. Categories are managed on the Categories page.</p>
+          <p>Edit, deactivate, or delete products. Manage category names on the Categories page.</p>
         </div>
         <Link className="admin-btn" to="/admin/products/new"><Plus size={15} /> New product</Link>
       </header>
       {error || actionError ? <p className="admin-error">{error || actionError}</p> : null}
 
-      <section className="cms-card">
-        <h2>Status</h2>
-        <div className="category-picks">
-          <button type="button" className={`category-pick${statusFilter === 'All' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('All')}>All {items.length}</button>
-          <button type="button" className={`category-pick${statusFilter === 'Active' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('Active')}>Active {activeCount}</button>
-          <button type="button" className={`category-pick${statusFilter === 'Inactive' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('Inactive')}>Inactive {inactiveCount}</button>
+      <div className="product-filters">
+        <div className="product-filters__group" role="group" aria-label="Status">
+          <button type="button" className={`product-filter${statusFilter === 'All' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('All')}>
+            All <em>{items.length}</em>
+          </button>
+          <button type="button" className={`product-filter${statusFilter === 'Active' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('Active')}>
+            Active <em>{activeCount}</em>
+          </button>
+          <button type="button" className={`product-filter${statusFilter === 'Inactive' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('Inactive')}>
+            Inactive <em>{inactiveCount}</em>
+          </button>
         </div>
-      </section>
-
-      <section className="cms-card">
-        <h2>Categories</h2>
-        <div className="category-picks">
-          <button type="button" className={`category-pick${filter === 'All' ? ' is-selected' : ''}`} onClick={() => setFilter('All')}>All</button>
+        <div className="product-filters__group" role="group" aria-label="Categories">
+          <button type="button" className={`product-filter${filter === 'All' ? ' is-selected' : ''}`} onClick={() => setFilter('All')}>All</button>
           {categories.map((name) => (
-            <button key={name} type="button" className={`category-pick${filter === name ? ' is-selected' : ''}`} onClick={() => setFilter(name)}>{name}</button>
+            <button key={name} type="button" className={`product-filter${filter === name ? ' is-selected' : ''}`} onClick={() => setFilter(name)}>{name}</button>
           ))}
         </div>
-        <p className="media-field__hint">Filter the list by category. Add or remove categories from the Categories page.</p>
-      </section>
+      </div>
 
       <div className="product-list">
         {shown.map((product) => {

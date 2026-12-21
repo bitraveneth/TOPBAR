@@ -1109,6 +1109,59 @@ html:has(.admin-login) body,
   color: #142006;
   border-color: #d6ff3e;
 }
+.product-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(12, 18, 12, 0.9);
+}
+.product-filters__group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem;
+  border-radius: 999px;
+  background: #070907;
+  box-shadow: inset 0 0 0 1px rgba(214, 255, 62, 0.08);
+}
+.product-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.28rem 0.62rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.product-filter em {
+  font-style: normal;
+  min-width: 1.1rem;
+  padding: 0.08rem 0.34rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+}
+.product-filter.is-selected {
+  background: #d6ff3e;
+  color: #142006;
+}
+.product-filter.is-selected em {
+  background: rgba(20, 32, 6, 0.14);
+  color: #142006;
+}
 .category-add { display: flex; gap: 0.5rem; }
 .category-add input {
   flex: 1;
@@ -1238,6 +1291,8 @@ html:has(.admin-login) body,
   .section-row,
   .flavor-row__meta { grid-template-columns: 1fr; }
   .product-editor__bar { align-items: stretch; }
+  .product-filters { align-items: stretch; }
+  .product-filters__group { width: 100%; }
   .product-row { grid-template-columns: 72px minmax(0, 1fr); }
   .product-row__actions { grid-column: 2; justify-content: flex-start; }
   .product-editor__layout,
