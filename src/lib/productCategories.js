@@ -23,7 +23,7 @@ export function categoryMenuItem(item, doc) {
       links: (section.links || []).filter((link) => link.label !== 'All Products'),
     }))
     .filter((section) => section.links.length)
-  const categoryLinks = productCategories(doc).map((name) => ({
+  const categoryLinks = publicCategories(doc).map((name) => ({
     label: name,
     path: `/products?cat=${encodeURIComponent(name)}`,
   }))

@@ -8,7 +8,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductShowcase from '../components/sections/ProductShowcase'
 import { useCms } from '../contexts/useCms'
-import { productCategories, productIsActive } from '../lib/productCategories'
+import { productIsActive, publicCategories } from '../lib/productCategories'
 
 const SHOWCASE_ACCENT_BY_SLUG = {
   'topbar-8000-puffs': '#CCFF00',
@@ -28,8 +28,7 @@ function Products() {
     () => (merged.products?.items ?? []).filter(productIsActive),
     [merged.products?.items],
   )
-  const categories = productCategories({ categories: merged.products?.categories, items: activeItems })
-    .filter((name) => activeItems.some((product) => String(product.category || '').toLowerCase() === name.toLowerCase()))
+  const categories = publicCategories({ categories: merged.products?.categories, items: activeItems })
   const featuredProductSlugs = useMemo(
     () => Array.from(new Set([...(home.featuredProductSlugs || []), ...REQUIRED_TOPBAR_SLUGS])),
     [home.featuredProductSlugs],

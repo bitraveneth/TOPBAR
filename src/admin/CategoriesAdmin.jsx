@@ -123,10 +123,6 @@ export default function CategoriesAdmin() {
   async function removeCategory() {
     const category = pendingDelete
     if (!category) return
-    if (pendingUsed) {
-      setPendingDelete(null)
-      return
-    }
     if (!synced) {
       setFormError('The catalog is still loading. Try again in a moment.')
       return
@@ -136,7 +132,13 @@ export default function CategoriesAdmin() {
     try {
       const saved = await saveDocument('products', {
         ...data,
-        categories: categories.filter((item) => item.toLowerCase() !== category.toLowerCase()),
+        categories: (Array.isArray(data.categories) ? data.categories : categories)
+          .filter((item) => String(item).toLowerCase() !== category.toLowerCase()),
+        items: items.map((product) => (
+          String(product.category || '').toLowerCase() === category.toLowerCase()
+            ? { ...product, category: '' }
+            : product
+        )),
       })
       setData(saved.data)
       setPendingDelete(null)
@@ -214,13 +216,12 @@ export default function CategoriesAdmin() {
       </div>
       {pendingDelete ? (
         <ConfirmDialog
-          title={pendingUsed ? "Can't delete this category" : 'Delete this category?'}
+          title="Delete this category?"
           message={pendingUsed
-            ? `${pendingDelete} is used by ${pendingUsed} product${pendingUsed === 1 ? '' : 's'}. Move those products first.`
+            ? `${pendingDelete} will be removed from the Products menu. ${pendingUsed} product${pendingUsed === 1 ? '' : 's'} will stay, without this category.`
             : `${pendingDelete} will be removed from the Products menu and from this list.`}
-          confirmLabel={pendingUsed ? 'OK' : 'Delete'}
+          confirmLabel="Delete"
           busyLabel="Deleting…"
-          tone={pendingUsed ? 'accent' : 'danger'}
           busy={saving}
           onCancel={() => { if (!saving) setPendingDelete(null) }}
           onConfirm={removeCategory}
