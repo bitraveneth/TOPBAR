@@ -51,13 +51,11 @@ export default function ProductEditor() {
   const [seen, setSeen] = useState({ data, slug })
   const [product, setProduct] = useState(initial)
   const [specsText, setSpecsText] = useState((initial?.specs || []).join('\n'))
-  const [newCategory, setNewCategory] = useState('')
-  const [extraCategories, setExtraCategories] = useState([])
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const keepEdits = edited.current.dirty && edited.current.slug === slug
-  const categories = productCategories({ ...data, categories: [...(data.categories || []), ...extraCategories] })
+  const categories = productCategories(data)
 
   if (seen.data !== data || seen.slug !== slug) {
     setSeen({ data, slug })
@@ -93,16 +91,6 @@ export default function ProductEditor() {
     }))
   }
 
-  function addCategory() {
-    const name = newCategory.trim()
-    if (!name) return
-    const existing = categories.find((item) => item.toLowerCase() === name.toLowerCase())
-    markEdited()
-    setProduct((current) => ({ ...current, category: existing || name }))
-    if (!existing) setExtraCategories((current) => [...current, name])
-    setNewCategory('')
-  }
-
   async function save(event) {
     event.preventDefault()
     if (!synced) {
@@ -119,7 +107,7 @@ export default function ProductEditor() {
       return
     }
     if (!String(product.category || '').trim()) {
-      setError('Choose a category, or add a new one.')
+      setError('Choose a category.')
       return
     }
     const items = (data.items || []).filter((item) => item.slug !== slug)
@@ -128,7 +116,7 @@ export default function ProductEditor() {
       return
     }
     const category = String(product.category).trim()
-    const nextCategories = productCategories({ ...data, categories: [...(data.categories || []), ...extraCategories, category] })
+    const nextCategories = productCategories({ ...data, categories: [...(data.categories || []), category] })
     const next = {
       ...product,
       slug: nextSlug,
@@ -247,7 +235,7 @@ export default function ProductEditor() {
 
           <section className="cms-card">
             <h2>Category</h2>
-            <p className="media-field__hint">Pick a category, or type a new one and add it. New categories show on the products page.</p>
+            <p className="media-field__hint">Pick a category. Add a new category from the Categories page in the admin menu.</p>
             <div className="category-picks">
               {categories.map((name) => (
                 <button
@@ -259,10 +247,6 @@ export default function ProductEditor() {
                   {name}
                 </button>
               ))}
-            </div>
-            <div className="category-add">
-              <input value={newCategory} onChange={(event) => setNewCategory(event.target.value)} placeholder="New category name" />
-              <button type="button" className="admin-btn" onClick={addCategory}>Add category</button>
             </div>
           </section>
 

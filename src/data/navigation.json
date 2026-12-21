@@ -1,6 +1,11 @@
 {
   "primaryNav": [
     {
+      "label": "Category",
+      "path": "/products",
+      "source": "categories"
+    },
+    {
       "label": "Products",
       "path": "/products",
       "children": [

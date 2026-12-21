@@ -8,10 +8,11 @@ import { useState, useEffect, useRef } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { Menu, X, ChevronDown, Moon, Sun } from 'lucide-react'
 import { useCms } from '../../contexts/useCms'
+import { categoryMenuItem } from '../../lib/productCategories'
 import { useTheme } from '../../contexts/useTheme'
 
 function isPrimaryNavItemActive(pathname, item) {
-  if (item.path === '/products') {
+  if (item.path === '/products' || item.source === 'categories') {
     return pathname === '/products' || pathname.startsWith('/products/')
   }
   if (item.path === '/support' && item.children) {
@@ -25,6 +26,7 @@ function Header() {
   const { theme, toggleTheme } = useTheme()
   const site = merged.site || {}
   const navigation = merged.navigation || { primaryNav: [] }
+  const menuItems = (navigation.primaryNav || []).map((item) => categoryMenuItem(item, merged.products))
   const { pathname } = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeMega, setActiveMega] = useState(null)
@@ -76,7 +78,7 @@ function Header() {
           </Link>
 
           <nav className={`main-nav${mobileOpen ? ' open' : ''}`}>
-            {(navigation.primaryNav || []).map((item) => (
+            {menuItems.map((item) => (
               <div
                 key={item.label}
                 className="nav-item"

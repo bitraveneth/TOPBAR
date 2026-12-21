@@ -14,6 +14,8 @@ import ImportPage from './admin/ImportPage'
 import ActivityPage from './admin/ActivityPage'
 import ProductsAdmin from './admin/ProductsAdmin'
 import ProductEditor from './admin/ProductEditor'
+import CategoriesAdmin from './admin/CategoriesAdmin'
+import MenuAdmin from './admin/MenuAdmin'
 import HomepageAdmin from './admin/HomepageAdmin'
 import ExhibitionAdmin from './admin/ExhibitionAdmin'
 import DownloadsAdmin from './admin/DownloadsAdmin'
@@ -33,6 +35,8 @@ function App() {
         <Route path="activity" element={<ActivityPage />} />
         <Route path="products" element={<RequireAccess permission="content"><ProductsAdmin /></RequireAccess>} />
         <Route path="products/:slug" element={<RequireAccess permission="content"><ProductEditor /></RequireAccess>} />
+        <Route path="categories" element={<RequireAccess permission="content"><CategoriesAdmin /></RequireAccess>} />
+        <Route path="menu" element={<RequireAccess permission="content"><MenuAdmin /></RequireAccess>} />
         <Route path="homepage" element={<RequireAccess permission="content"><HomepageAdmin /></RequireAccess>} />
         <Route path="exhibition" element={<RequireAccess permission="content"><ExhibitionAdmin /></RequireAccess>} />
         <Route path="downloads" element={<RequireAccess permission="content"><DownloadsAdmin /></RequireAccess>} />

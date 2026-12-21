@@ -8,6 +8,29 @@ export function productIsActive(product) {
   return product?.active !== false
 }
 
+export function publicCategories(doc) {
+  const activeItems = (doc?.items || []).filter(productIsActive)
+  return productCategories({ categories: doc?.categories, items: activeItems })
+    .filter((name) => activeItems.some((product) => String(product.category || '').toLowerCase() === name.toLowerCase()))
+}
+
+export function categoryMenuItem(item, doc) {
+  if (item?.source !== 'categories') return item
+  return {
+    ...item,
+    children: [{
+      title: 'Shop by category',
+      links: [
+        { label: 'All Products', path: '/products' },
+        ...productCategories(doc).map((name) => ({
+          label: name,
+          path: `/products?cat=${encodeURIComponent(name)}`,
+        })),
+      ],
+    }],
+  }
+}
+
 export function productCategories(doc) {
   const named = Array.isArray(doc?.categories) ? doc.categories : []
   const fromItems = (doc?.items || []).map((item) => item?.category).filter(Boolean)

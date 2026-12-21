@@ -110,6 +110,7 @@ export function documentError(key, data) {
   if (key === 'downloads' && (!Array.isArray(data.groups) || !Array.isArray(data.resources))) return 'Downloads need groups and support documents.'
   if (key === 'support' && (!Array.isArray(data.topics) || !Array.isArray(data.faqs))) return 'Support needs topics and questions.'
   if (key === 'home' && !Array.isArray(data.heroSlides)) return 'Homepage needs hero slides.'
+  if (key === 'navigation' && !Array.isArray(data.primaryNav)) return 'The menu needs a list of items.'
   if (key === 'site' && typeof data.warningText !== 'string') return 'Site settings need the warning text.'
   return ''
 }

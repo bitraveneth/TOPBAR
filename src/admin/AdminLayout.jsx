@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom'
-import { Activity, Clapperboard, Download, Images, KeyRound, LogOut, ShieldCheck, Store, Ticket, Upload, Users } from 'lucide-react'
+import { Activity, Clapperboard, Download, Images, KeyRound, LogOut, Menu, ShieldCheck, Store, Tags, Ticket, Upload, Users } from 'lucide-react'
 import { AdminSessionContext, readStoredUser, storeUser } from './adminSession'
 import './admin.css'
 
@@ -91,6 +91,8 @@ export default function AdminLayout() {
                 <>
                   <p className="admin-nav__label">Website</p>
                   <NavLink to="/admin/products"><Store size={16} /> Products</NavLink>
+                  <NavLink to="/admin/categories"><Tags size={16} /> Categories</NavLink>
+                  <NavLink to="/admin/menu"><Menu size={16} /> Menu</NavLink>
                   <NavLink to="/admin/homepage"><Clapperboard size={16} /> Homepage</NavLink>
                   <NavLink to="/admin/exhibition"><Ticket size={16} /> Exhibitions</NavLink>
                   <NavLink to="/admin/downloads"><Download size={16} /> Downloads</NavLink>
