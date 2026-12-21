@@ -9,6 +9,7 @@ import prisma from './db.js'
 import { adminRouter } from './admin.js'
 import { readDocuments } from './cms.js'
 import { ensureSuperadmin } from './users.js'
+import { serveUploads } from './uploads.js'
 import { verifyCode } from './verifyService.js'
 import { clientIp } from './request.js'
 
@@ -47,6 +48,7 @@ app.post('/api/verify', express.json({ limit: '8kb' }), asyncRoute(async (req, r
   res.status(outcome.statusCode).json(outcome.body)
 }))
 
+serveUploads(app)
 app.use('/api/admin', adminRouter())
 
 app.use((error, _req, res, _next) => {
