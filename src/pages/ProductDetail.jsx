@@ -12,6 +12,8 @@ import { getProductShareUrl } from '../lib/brandFilmShare'
 import { productDetailImageProps } from '../lib/responsiveImage'
 import { productIsActive } from '../lib/productCategories'
 import { productFeatureTiles, shouldShowProductFeatures } from '../lib/productFeatureShowcase'
+import { categoryExploreItems } from '../lib/productExplore'
+import { genericKeySpecCards } from '../lib/productKeySpecs'
 import { clearProductImagePreload, preloadProductImage } from '../lib/productImagePreload'
 import ShareMenu from '../components/shared/ShareMenu'
 
@@ -220,49 +222,23 @@ function ProductDetail() {
     : isTopbar8000
       ? '/images/products/topbar-8000-key-specs.png'
       : activeImage
-  const related = useMemo(() => {
-    if (!product) return []
+  const relatedCarouselItems = useMemo(() => {
     const catalog = (merged.products?.items ?? []).filter(productIsActive)
-    return catalog.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 3)
+    return product ? categoryExploreItems(catalog, product) : []
   }, [merged.products?.items, product])
 
-  const relatedCarouselItems = useMemo(() => {
-    if (!product) return []
-    const catalog = (merged.products?.items ?? []).filter(productIsActive)
-
-    if (isTopbarSeries) {
-      const topbarSeriesSlugs = ['topbar-40000-puffs', 'topbar-8000-puffs', 'topbar-50000-puffs', 'topbar-60000-puffs']
-      const topbarSeriesProducts = topbarSeriesSlugs
-        .map((seriesSlug) => catalog.find((p) => p.slug === seriesSlug))
-        .filter(Boolean)
-
-      return topbarSeriesProducts.flatMap((seriesProduct) =>
-        (seriesProduct.colorVariants || [])
-          .filter((variant) => variant?.name)
-          .slice(0, 8)
-          .map((variant) => ({
-            id: `${seriesProduct.slug}-${variant.name}`,
-            slug: seriesProduct.slug,
-            image: variant.image || seriesProduct.image,
-            title: variant.name,
-            subtitle: seriesProduct.name,
-            accentColor: variant.hex || '#9BE15D',
-          }))
-      )
-    }
-
-    return related.map((p) => ({
-      id: p.slug,
-      slug: p.slug,
-      image: p.image,
-      title: p.name,
-      subtitle: p.category,
-      isNew: p.isNew,
-      accentColor: '#CCFF00',
-    }))
-  }, [merged.products?.items, isTopbarSeries, product, related])
-
-  const relatedHeading = isTopbarSeries ? 'Explore More Products' : 'Related Products'
+  const showKeySpecsSection = isTopbarSeries || (
+    product?.showKeySpecs === true && (
+      (product.specs || []).length > 0 || Boolean(product.keySpecHeroImage)
+    )
+  )
+  const keySpecsTitle = isTopbarSeries
+    ? seriesSpecsTitle
+    : `${product?.deviceName || product?.name || 'Product'} Key Specs`
+  const keySpecsHeroImage = isTopbarSeries
+    ? seriesSpecsImage
+    : (product?.keySpecHeroImage || product?.image || activeImage)
+  const keySpecCards = isTopbarSeries ? productFeatureCards : genericKeySpecCards(product?.specs)
 
   if (!product) {
     return (
@@ -444,23 +420,23 @@ function ProductDetail() {
           </div>
         )}
 
-        {isTopbarSeries && (
+        {showKeySpecsSection && (
           <>
-            <h1 className="detail-spec-bento__title">{seriesSpecsTitle}</h1>
+            <h1 className="detail-spec-bento__title">{keySpecsTitle}</h1>
             <div className="detail-spec-bento">
               <div className="detail-spec-bento__grid">
                 <article
-                  className={`detail-spec-bento__hero${isTopbar40000 ? ' detail-spec-bento__hero--40000' : ''}${isTopbar8000 ? ' detail-spec-bento__hero--8000' : ''}`}
+                  className={`detail-spec-bento__hero${isTopbar40000 ? ' detail-spec-bento__hero--40000' : ''}${isTopbar8000 ? ' detail-spec-bento__hero--8000' : ''}${!isTopbarSeries ? ' detail-spec-bento__hero--catalog' : ''}`}
                 >
                   <img
-                    src={seriesSpecsImage}
+                    src={keySpecsHeroImage}
                     alt={`${product.name} product and package`}
                     loading="lazy"
                     decoding="async"
                   />
                 </article>
                 <div className="detail-spec-bento__cards">
-                  {productFeatureCards.map((item, idx) => (
+                  {keySpecCards.map((item, idx) => (
                     <article
                       key={item.label}
                       className={`detail-spec-bento__card ${idx < 2 ? 'detail-spec-bento__card--wide' : 'detail-spec-bento__card--mini'}`}
@@ -485,29 +461,8 @@ function ProductDetail() {
 
         {relatedCarouselItems.length > 0 && (
           <div className="detail-related">
-            {isTopbarSeries ? <h1 className="detail-related__title">{relatedHeading}</h1> : <h3>{relatedHeading}</h3>}
-            {isTopbarSeries ? (
-              <DetailCoverflow key={resolvedSlug} items={relatedCarouselItems} />
-            ) : (
-              <div className="detail-related__viewport">
-                <div className="detail-related__track">
-                  {relatedCarouselItems.map((item) => (
-                    <Link key={item.id} to={`/products/${item.slug}`} className="detail-related__item" style={{ textDecoration: 'none' }}>
-                      <article className="product-card">
-                        <div className="product-card__image">
-                          <img src={item.image} alt={item.title} loading="lazy" decoding="async" />
-                          {item.isNew && <span className="product-card__badge">New</span>}
-                        </div>
-                        <div className="product-card__body">
-                          <p className="product-card__category">{item.subtitle}</p>
-                          <h3 className="product-card__name">{item.title}</h3>
-                        </div>
-                      </article>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+            <h1 className="detail-related__title">Explore More Products</h1>
+            <DetailCoverflow key={`${resolvedSlug}-${product.category}`} items={relatedCarouselItems} />
           </div>
         )}
       </div>

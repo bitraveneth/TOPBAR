@@ -37,7 +37,9 @@ function Products() {
 
   const coreProducts = useMemo(
     () => {
-      const productsList = activeItems.filter((product) => !activeCategory || product.category === activeCategory)
+      const productsList = activeItems.filter((product) => (
+        !activeCategory || String(product.category || '').toLowerCase() === activeCategory.toLowerCase()
+      ))
       const featured = featuredProductSlugs
         .map((slug) => productsList.find((product) => product.slug === slug))
         .filter(Boolean)
@@ -49,6 +51,7 @@ function Products() {
         description: product.tagline,
         image: product.image,
         showcaseImagePosition: product.showcaseImagePosition,
+        showcaseImageFit: product.showcaseImageFit || (REQUIRED_TOPBAR_SLUGS.includes(product.slug) ? 'cover' : 'contain'),
         showcaseAccentColor: SHOWCASE_ACCENT_BY_SLUG[product.slug],
         link: `/products/${product.slug}`,
       }))

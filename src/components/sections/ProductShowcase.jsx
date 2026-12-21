@@ -40,7 +40,7 @@ function ProductShowcase({
             >
               <div className="showcase-card__glow" />
               <img
-                className="showcase-card__img"
+                className={`showcase-card__img${product.showcaseImageFit === 'contain' ? ' showcase-card__img--contain' : ''}`}
                 src={product.image}
                 alt={product.name}
                 loading="lazy"

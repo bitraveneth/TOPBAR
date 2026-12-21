@@ -29,6 +29,8 @@ const blank = {
   showFeatureShowcase: false,
   featureShowcase: [],
   showProductFeaturesHeading: true,
+  showKeySpecs: false,
+  keySpecHeroImage: '',
 }
 
 function slugify(value) {
@@ -44,6 +46,8 @@ function productFrom(data, slug, isNew) {
   if (!Array.isArray(next.featureShowcase)) next.featureShowcase = []
   if (typeof next.showFeatureShowcase !== 'boolean') next.showFeatureShowcase = next.featureShowcase.length > 0
   if (typeof next.showProductFeaturesHeading !== 'boolean') next.showProductFeaturesHeading = true
+  if (typeof next.showKeySpecs !== 'boolean') next.showKeySpecs = false
+  if (typeof next.keySpecHeroImage !== 'string') next.keySpecHeroImage = ''
   next.colorVariants = next.colorVariants.map((variant) => ({
     ...variant,
     featureShowcase: Array.isArray(variant.featureShowcase) ? variant.featureShowcase : [],
@@ -149,6 +153,8 @@ export default function ProductEditor() {
       showFeatureShowcase: Boolean(product.showFeatureShowcase),
       featureShowcase: cleanFeatureTiles(product.featureShowcase),
       showProductFeaturesHeading: product.showProductFeaturesHeading !== false,
+      showKeySpecs: Boolean(product.showKeySpecs),
+      keySpecHeroImage: String(product.keySpecHeroImage || '').trim(),
       colorVariants: (product.colorVariants || [])
         .filter((variant) => variant.name?.trim())
         .map((variant) => ({
@@ -418,6 +424,27 @@ export default function ProductEditor() {
           </section>
 
           <section className="cms-card">
+            <div className="cms-card__head">
+              <h2>Key specs</h2>
+              <label className="admin-remember">
+                <input
+                  type="checkbox"
+                  checked={Boolean(product.showKeySpecs)}
+                  onChange={(event) => setField('showKeySpecs', event.target.checked)}
+                />
+                Show on product page
+              </label>
+            </div>
+            <p className="media-field__hint">Optional. Uses the same Key Specs layout as TOPBAR disposables. Add lines below, or upload a hero image.</p>
+            {product.showKeySpecs ? (
+              <MediaField
+                label="Key specs hero image (optional)"
+                accept="image/*"
+                hint={false}
+                value={product.keySpecHeroImage || ''}
+                onChange={(image) => setField('keySpecHeroImage', image)}
+              />
+            ) : null}
             <label className="admin-field">
               <span>Specs, one per line</span>
               <textarea rows={5} value={specsText} onChange={(event) => { markEdited(); setSpecsText(event.target.value) }} />
