@@ -30,13 +30,10 @@ mkdirSync(join(process.cwd(), 'public', 'uploads', 'cms'), { recursive: true })
 const app = createApp()
 const port = service.port()
 
-ensureSuperadmin()
-  .then(() => {
-    app.listen(port, '0.0.0.0', () => {
-      console.log(`TOPBAR listening on ${port}`)
-    })
-  })
-  .catch((error) => {
-    console.error(error?.message || error)
-    process.exit(1)
-  })
+app.listen(port, '0.0.0.0', () => {
+  console.log(`TOPBAR listening on ${port}`)
+})
+
+ensureSuperadmin().catch((error) => {
+  console.error(error?.message || error)
+})

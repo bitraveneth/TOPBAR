@@ -5,6 +5,7 @@ const external = [
   '@prisma/client',
   '@prisma/composer',
   '@prisma/composer-prisma-cloud',
+  'arktype',
   'geoip-lite',
   'sharp',
 ]
