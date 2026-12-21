@@ -11,6 +11,8 @@ export default function ConfirmDialog({
   message,
   image,
   confirmLabel = 'Delete',
+  busyLabel = 'Deleting…',
+  tone = 'danger',
   busy = false,
   onCancel,
   onConfirm,
@@ -35,8 +37,8 @@ export default function ConfirmDialog({
         <p>{message}</p>
         <div className="admin-dialog__actions">
           <button ref={cancelRef} type="button" className="admin-btn admin-btn--ghost" disabled={busy} onClick={onCancel}>Cancel</button>
-          <button type="button" className="admin-btn admin-btn--danger" disabled={busy} onClick={onConfirm}>
-            {busy ? 'Deleting…' : confirmLabel}
+          <button type="button" className={`admin-btn${tone === 'danger' ? ' admin-btn--danger' : ''}`} disabled={busy} onClick={onConfirm}>
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>

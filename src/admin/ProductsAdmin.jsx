@@ -39,6 +39,7 @@ export default function ProductsAdmin() {
   const [busySlug, setBusySlug] = useState('')
   const [actionError, setActionError] = useState('')
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [pendingActive, setPendingActive] = useState(null)
   const shown = filter === 'All' ? items : items.filter((product) => product.category === filter)
 
   async function addCategory(event) {
@@ -71,15 +72,18 @@ export default function ProductsAdmin() {
     setData(saved.data)
   }
 
-  async function setActive(product, active) {
+  async function setActive() {
+    const pending = pendingActive
+    if (!pending) return
     if (!synced) {
       setActionError('The catalog is still loading. Try again in a moment.')
       return
     }
-    setBusySlug(product.slug)
+    setBusySlug(pending.product.slug)
     setActionError('')
     try {
-      await saveItems(items.map((item) => (item.slug === product.slug ? { ...item, active } : item)))
+      await saveItems(items.map((item) => (item.slug === pending.product.slug ? { ...item, active: pending.active } : item)))
+      setPendingActive(null)
     } catch (err) {
       setActionError(err.message)
     } finally {
@@ -147,7 +151,7 @@ export default function ProductsAdmin() {
               </span>
               <span className="product-row__actions">
                 <Link className="product-row__edit" to={`/admin/products/${product.slug}`}>Edit</Link>
-                <button type="button" className="admin-btn admin-btn--ghost" disabled={busy || !synced} onClick={() => setActive(product, !active)}>
+                <button type="button" className="admin-btn admin-btn--ghost" disabled={busy || !synced} onClick={() => setPendingActive({ product, active: !active })}>
                   {busy ? 'Saving…' : active ? 'Deactivate' : 'Activate'}
                 </button>
                 <button type="button" className="admin-btn admin-btn--danger" disabled={busy || !synced} onClick={() => setPendingDelete(product)}>Delete</button>
@@ -164,6 +168,21 @@ export default function ProductsAdmin() {
           busy={busySlug === pendingDelete.slug}
           onCancel={() => { if (!busySlug) setPendingDelete(null) }}
           onConfirm={removeProduct}
+        />
+      ) : null}
+      {pendingActive ? (
+        <ConfirmDialog
+          title={pendingActive.active ? 'Activate this product?' : 'Deactivate this product?'}
+          message={pendingActive.active
+            ? `${pendingActive.product.name} will show on the website again.`
+            : `${pendingActive.product.name} will be hidden from the website. You can activate it again later.`}
+          image={pendingActive.product.image}
+          confirmLabel={pendingActive.active ? 'Activate' : 'Deactivate'}
+          busyLabel="Saving…"
+          tone="accent"
+          busy={busySlug === pendingActive.product.slug}
+          onCancel={() => { if (!busySlug) setPendingActive(null) }}
+          onConfirm={setActive}
         />
       ) : null}
     </div>
