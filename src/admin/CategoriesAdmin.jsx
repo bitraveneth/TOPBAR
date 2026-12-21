@@ -178,10 +178,10 @@ export default function CategoriesAdmin() {
                     <span>Category name</span>
                     <input value={editName} onChange={(event) => setEditName(event.target.value)} autoFocus />
                   </label>
-                  <span className="product-row__actions">
+                  <div className="category-edit__actions">
                     <button type="button" className="admin-btn admin-btn--ghost" disabled={saving} onClick={cancelEdit}>Cancel</button>
                     <button type="submit" className="admin-btn" disabled={saving || !synced}>{saving ? 'Saving…' : 'Save'}</button>
-                  </span>
+                  </div>
                 </form>
               ) : (
                 <>
