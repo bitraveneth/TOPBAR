@@ -5,8 +5,10 @@
  * Contact: meetalex@protonmail.com
  */
 import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import ProductShowcase from '../components/sections/ProductShowcase'
 import { useCms } from '../contexts/useCms'
+import { productCategories } from '../lib/productCategories'
 
 const SHOWCASE_ACCENT_BY_SLUG = {
   'topbar-8000-puffs': '#CCFF00',
@@ -20,6 +22,9 @@ const REQUIRED_TOPBAR_SLUGS = ['topbar-8000-puffs', 'topbar-40000-puffs', 'topba
 function Products() {
   const { merged } = useCms()
   const home = merged.home || {}
+  const [params, setParams] = useSearchParams()
+  const activeCategory = params.get('cat') || ''
+  const categories = productCategories(merged.products)
   const featuredProductSlugs = useMemo(
     () => Array.from(new Set([...(home.featuredProductSlugs || []), ...REQUIRED_TOPBAR_SLUGS])),
     [home.featuredProductSlugs],
@@ -27,7 +32,7 @@ function Products() {
 
   const coreProducts = useMemo(
     () => {
-      const productsList = merged.products?.items ?? []
+      const productsList = (merged.products?.items ?? []).filter((product) => !activeCategory || product.category === activeCategory)
       const featured = featuredProductSlugs
         .map((slug) => productsList.find((product) => product.slug === slug))
         .filter(Boolean)
@@ -43,10 +48,24 @@ function Products() {
         link: `/products/${product.slug}`,
       }))
     },
-    [merged.products?.items, featuredProductSlugs],
+    [merged.products?.items, featuredProductSlugs, activeCategory],
   )
 
   return (
+    <>
+    <div className="container product-category-bar">
+      <button type="button" className={!activeCategory ? 'is-selected' : ''} onClick={() => setParams({})}>All</button>
+      {categories.map((name) => (
+        <button
+          key={name}
+          type="button"
+          className={activeCategory === name ? 'is-selected' : ''}
+          onClick={() => setParams({ cat: name })}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
     <ProductShowcase
       products={coreProducts}
       title={home.productShowcaseTitle || 'Our Products'}
@@ -54,6 +73,7 @@ function Products() {
       className="showcase-section--core showcase-section--products"
       showViewAll={false}
     />
+    </>
   )
 }
 

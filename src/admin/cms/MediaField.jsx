@@ -12,7 +12,7 @@ function isVideo(value) {
   return /\.(mp4|webm|mov)(\?|$)/i.test(value || '')
 }
 
-export default function MediaField({ label, value, accept, onChange, onUploaded, hint }) {
+export default function MediaField({ label, value, accept, onChange, onUploaded, hint, large = false }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const current = value || ''
@@ -40,12 +40,17 @@ export default function MediaField({ label, value, accept, onChange, onUploaded,
   }
 
   return (
-    <div className="media-field">
+    <div className={`media-field${large ? ' media-field--large' : ''}`}>
       {label ? <span>{label}</span> : null}
+      {large ? (
+        current && !isVideo(current) ? <img className="media-preview" src={current} alt="" /> : null
+      ) : null}
+      {large && current && isVideo(current) ? <video className="media-preview" src={current} muted playsInline preload="metadata" /> : null}
+      {large && !current ? <span className="media-preview media-preview--empty">No file yet</span> : null}
       <div className="media-field__row">
-        {current && !isVideo(current) ? <img className="media-thumb" src={current} alt="" /> : null}
-        {current && isVideo(current) ? <video className="media-thumb" src={current} muted playsInline preload="metadata" /> : null}
-        {!current ? <span className="media-thumb media-thumb--empty">None</span> : null}
+        {!large && current && !isVideo(current) ? <img className="media-thumb" src={current} alt="" /> : null}
+        {!large && current && isVideo(current) ? <video className="media-thumb" src={current} muted playsInline preload="metadata" /> : null}
+        {!large && !current ? <span className="media-thumb media-thumb--empty">None</span> : null}
         <input value={current} onChange={(event) => onChange(event.target.value)} placeholder="Upload or paste a URL" />
         <label className="admin-btn admin-btn--ghost">
           {busy ? 'Uploading…' : 'Upload'}

@@ -314,6 +314,9 @@ function ProductDetail() {
           </div>
           <div className="detail-info">
             <h1>{product.name}</h1>
+            {product.deviceName || product.strength ? (
+              <p className="product-card__category">{[product.deviceName, product.category, product.strength].filter(Boolean).join(' · ')}</p>
+            ) : null}
             <p>{product.description}</p>
             {product.video ? (
               <video className="detail-product-video" controls playsInline preload="metadata" src={product.video} />

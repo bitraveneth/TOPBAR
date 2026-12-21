@@ -9,9 +9,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import express from 'express'
 import multer from 'multer'
+import sharp from 'sharp'
 import prisma from './db.js'
 import { hasPermission } from './permissions.js'
-import { VIDEO_MAX_BYTES, mediaSizeError } from '../src/lib/mediaLimits.js'
+import { IMAGE_MAX_BYTES, VIDEO_MAX_BYTES, mediaSizeError } from '../src/lib/mediaLimits.js'
 
 export const CMS_KEYS = new Set([
   'site',
@@ -84,7 +85,7 @@ export function uploadMedia(req, res, next) {
       return
     }
     if (error.code === 'LIMIT_FILE_SIZE') {
-      res.status(413).json({ error: 'That file is too large. Images must be under 1 MB, videos under 20 MB, and documents under 10 MB.' })
+      res.status(413).json({ error: 'That file is too large. Images must be under 12 MB, videos under 20 MB, and documents under 10 MB.' })
       return
     }
     res.status(400).json({ error: error.message || 'Upload failed.' })
@@ -104,6 +105,7 @@ export function documentError(key, data) {
   const size = Buffer.byteLength(JSON.stringify(data))
   if (size > 6_000_000) return 'That content is too large to save.'
   if (key === 'products' && !Array.isArray(data.items)) return 'Products need a list.'
+  if (key === 'products' && data.categories != null && !Array.isArray(data.categories)) return 'Product categories need a list.'
   if (key === 'exhibition' && !Array.isArray(data.events)) return 'Exhibitions need a list.'
   if (key === 'downloads' && (!Array.isArray(data.groups) || !Array.isArray(data.resources))) return 'Downloads need groups and support documents.'
   if (key === 'support' && (!Array.isArray(data.topics) || !Array.isArray(data.faqs))) return 'Support needs topics and questions.'
@@ -171,14 +173,28 @@ export function cmsRouter() {
       res.status(400).json({ error: tooLarge })
       return
     }
+    let stored = {
+      filename: req.file.filename,
+      mime: req.file.mimetype,
+      size: req.file.size,
+    }
+    if (kindFor(req.file.mimetype) === 'image' && req.file.size > IMAGE_MAX_BYTES) {
+      const compressed = await compressImage(req.file.path)
+      if (!compressed) {
+        fs.rmSync(req.file.path, { force: true })
+        res.status(400).json({ error: 'That image could not be compressed under 1 MB.' })
+        return
+      }
+      stored = compressed
+    }
     const created = await prisma.cmsMedia.create({
       data: {
-        filename: req.file.filename,
+        filename: stored.filename,
         originalName: String(req.file.originalname || 'file').slice(0, 180),
-        mime: req.file.mimetype,
-        size: req.file.size,
-        url: `/uploads/cms/${req.file.filename}`,
-        kind: kindFor(req.file.mimetype),
+        mime: stored.mime,
+        size: stored.size,
+        url: `/uploads/cms/${stored.filename}`,
+        kind: kindFor(stored.mime),
       },
     })
     res.status(201).json(presentMedia(created))
@@ -197,6 +213,29 @@ export function cmsRouter() {
   }))
 
   return router
+}
+
+async function compressImage(sourcePath) {
+  const filename = `${path.basename(sourcePath, path.extname(sourcePath))}-web.webp`
+  const target = path.join(uploadDir, filename)
+  let quality = 82
+  let width = 1600
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    await sharp(sourcePath)
+      .rotate()
+      .resize({ width, height: width, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality })
+      .toFile(target)
+    const size = fs.statSync(target).size
+    if (size <= IMAGE_MAX_BYTES) {
+      if (target !== sourcePath) fs.rmSync(sourcePath, { force: true })
+      return { filename, mime: 'image/webp', size }
+    }
+    quality = Math.max(48, quality - 8)
+    width = Math.round(width * 0.82)
+  }
+  fs.rmSync(target, { force: true })
+  return null
 }
 
 function asyncRoute(handler) {

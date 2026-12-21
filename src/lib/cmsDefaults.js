@@ -81,6 +81,7 @@ export function getDefaultCmsMap() {
     },
     products: {
       items: products,
+      categories: ['Disposable', 'Device', 'Pod', 'Pod Mod', 'Box Mod', 'Tank', 'Platform'],
       slugAliases: {
         'topbar-9900-puffs': 'topbar-40000-puffs',
         'aegis-legend-5': 'topbar-40000-puffs',

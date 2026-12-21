@@ -10345,6 +10345,25 @@ p { color: var(--text-secondary); }
   background: #050605;
 }
 
+.product-category-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1.25rem 0 0.25rem;
+}
+.product-category-bar button {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+}
+.product-category-bar button.is-selected {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
 .support-topic-points {
   display: grid;
   gap: 0.35rem;
