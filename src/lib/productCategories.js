@@ -15,19 +15,20 @@ export function publicCategories(doc) {
 }
 
 export function categoryMenuItem(item, doc) {
-  if (item?.source !== 'categories') return item
+  if (item?.path !== '/products' && item?.label !== 'Products') return item
+  const existing = (item.children || []).filter((section) => section.title !== 'Categories')
   return {
     ...item,
-    children: [{
-      title: 'Shop by category',
-      links: [
-        { label: 'All Products', path: '/products' },
-        ...productCategories(doc).map((name) => ({
+    children: [
+      {
+        title: 'Categories',
+        links: productCategories(doc).map((name) => ({
           label: name,
           path: `/products?cat=${encodeURIComponent(name)}`,
         })),
-      ],
-    }],
+      },
+      ...existing,
+    ],
   }
 }
 

@@ -10,7 +10,7 @@ import { saveDocument, useDocument } from './cms/useDocument'
 import { productCategories } from '../lib/productCategories'
 
 function blankItem() {
-  return { label: '', path: '/', source: '' }
+  return { label: '', path: '/' }
 }
 
 export default function MenuAdmin() {
@@ -50,8 +50,7 @@ export default function MenuAdmin() {
       .map((item) => ({
         label: String(item.label || '').trim(),
         path: String(item.path || '').trim() || '/',
-        ...(item.source === 'categories' ? { source: 'categories' } : {}),
-        ...(item.source !== 'categories' && item.children ? { children: item.children } : {}),
+        ...(item.children ? { children: item.children } : {}),
       }))
       .filter((item) => item.label)
     if (!primaryNav.length) {
@@ -76,7 +75,7 @@ export default function MenuAdmin() {
       <header className="admin-page__head">
         <div>
           <h1>Menu</h1>
-          <p>Edit the website menu. A Category item fills its submenu from the Categories page.</p>
+          <p>Edit the website menu. Categories appear inside Products, and the other product names stay as they are.</p>
         </div>
         <div className="admin-page__actions">
           <Link className="admin-btn admin-btn--ghost" to="/admin/categories">Categories</Link>
@@ -87,8 +86,8 @@ export default function MenuAdmin() {
       {savedNote ? <p className="admin-note">{savedNote}</p> : null}
 
       <section className="cms-card">
-        <h2>Category submenu</h2>
-        <p className="media-field__hint">These categories show under Category on the website. Add a new one on the Categories page.</p>
+        <h2>Products menu categories</h2>
+        <p className="media-field__hint">These categories show inside the Products menu. Add a new one on the Categories page.</p>
         <div className="category-picks">
           {categories.map((name) => <span key={name} className="category-pick">{name}</span>)}
         </div>
@@ -107,16 +106,8 @@ export default function MenuAdmin() {
                 <input value={item.path || ''} onChange={(event) => updateItem(index, { path: event.target.value })} />
               </label>
             </div>
-            <label className="admin-remember">
-              <input
-                type="checkbox"
-                checked={item.source === 'categories'}
-                onChange={(event) => updateItem(index, { source: event.target.checked ? 'categories' : '' })}
-              />
-              Use product categories as this item’s submenu
-            </label>
-            {item.source !== 'categories' && item.children ? (
-              <p className="media-field__hint">This item keeps its current submenu links.</p>
+            {item.path === '/products' || item.children ? (
+              <p className="media-field__hint">{item.path === '/products' ? 'Products keeps its current product names, and categories are added beside them.' : 'This item keeps its current submenu links.'}</p>
             ) : null}
             <div className="product-row__actions">
               <button type="button" className="admin-btn admin-btn--ghost" disabled={index === 0} onClick={() => moveItem(index, -1)}>Up</button>

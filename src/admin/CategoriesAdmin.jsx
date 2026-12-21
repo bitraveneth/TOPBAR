@@ -72,7 +72,7 @@ export default function CategoriesAdmin() {
       <header className="admin-page__head">
         <div>
           <h1>Categories</h1>
-          <p>Add a category here. It appears in the website Category menu and can be used on a product.</p>
+          <p>Add a category here. It appears inside the Products menu and can be used on a product.</p>
         </div>
         <Link className="admin-btn admin-btn--ghost" to="/admin/menu">Open menu</Link>
       </header>

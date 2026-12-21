@@ -12,7 +12,7 @@ import { categoryMenuItem } from '../../lib/productCategories'
 import { useTheme } from '../../contexts/useTheme'
 
 function isPrimaryNavItemActive(pathname, item) {
-  if (item.path === '/products' || item.source === 'categories') {
+  if (item.path === '/products') {
     return pathname === '/products' || pathname.startsWith('/products/')
   }
   if (item.path === '/support' && item.children) {
