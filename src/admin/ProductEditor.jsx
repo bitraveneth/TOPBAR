@@ -185,6 +185,11 @@ export default function ProductEditor() {
         <div>
           <p className="product-editor__kicker">{isNew ? 'Catalog' : 'Edit product'}</p>
           <h1>{isNew ? 'Add a product' : product.name}</h1>
+          {!isNew ? (
+            <span className={`product-status${product.active !== false ? ' product-status--active' : ' product-status--inactive'}`}>
+              {product.active !== false ? 'Active' : 'Inactive'}
+            </span>
+          ) : null}
           <p>Fill in the name, pick a category, and upload the main photo. Then save. A photo over 1 MB is compressed when you upload it.</p>
         </div>
         <div className="admin-page__actions">

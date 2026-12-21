@@ -33,6 +33,7 @@ export default function ProductsAdmin() {
   const items = data?.items || []
   const categories = productCategories(data)
   const [filter, setFilter] = useState('All')
+  const [statusFilter, setStatusFilter] = useState('All')
   const [newCategory, setNewCategory] = useState('')
   const [categoryError, setCategoryError] = useState('')
   const [savingCategory, setSavingCategory] = useState(false)
@@ -40,7 +41,14 @@ export default function ProductsAdmin() {
   const [actionError, setActionError] = useState('')
   const [pendingDelete, setPendingDelete] = useState(null)
   const [pendingActive, setPendingActive] = useState(null)
-  const shown = filter === 'All' ? items : items.filter((product) => product.category === filter)
+  const activeCount = items.filter((product) => productIsActive(product)).length
+  const inactiveCount = items.length - activeCount
+  const shown = items.filter((product) => {
+    const categoryOk = filter === 'All' || product.category === filter
+    const active = productIsActive(product)
+    const statusOk = statusFilter === 'All' || (statusFilter === 'Active' ? active : !active)
+    return categoryOk && statusOk
+  })
 
   async function addCategory(event) {
     event.preventDefault()
@@ -122,6 +130,15 @@ export default function ProductsAdmin() {
       {error || actionError ? <p className="admin-error">{error || actionError}</p> : null}
 
       <section className="cms-card">
+        <h2>Status</h2>
+        <div className="category-picks">
+          <button type="button" className={`category-pick${statusFilter === 'All' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('All')}>All {items.length}</button>
+          <button type="button" className={`category-pick${statusFilter === 'Active' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('Active')}>Active {activeCount}</button>
+          <button type="button" className={`category-pick${statusFilter === 'Inactive' ? ' is-selected' : ''}`} onClick={() => setStatusFilter('Inactive')}>Inactive {inactiveCount}</button>
+        </div>
+      </section>
+
+      <section className="cms-card">
         <h2>Categories</h2>
         <div className="category-picks">
           <button type="button" className={`category-pick${filter === 'All' ? ' is-selected' : ''}`} onClick={() => setFilter('All')}>All</button>
@@ -145,8 +162,11 @@ export default function ProductsAdmin() {
             <article key={product.slug} className={`product-row${active ? '' : ' is-inactive'}`}>
               {product.image ? <img src={product.image} alt="" /> : <span className="media-thumb media-thumb--empty">None</span>}
               <span className="product-row__copy">
-                <strong>{product.name}</strong>
-                <span>{active ? 'Active' : 'Inactive'} · {product.deviceName ? `${product.deviceName} · ` : ''}{product.category || 'Uncategorized'}{product.strength ? ` · ${product.strength}` : ''} · {flavors.length} flavor{flavors.length === 1 ? '' : 's'}</span>
+                <span className="product-row__name">
+                  <strong>{product.name}</strong>
+                  <span className={`product-status${active ? ' product-status--active' : ' product-status--inactive'}`}>{active ? 'Active' : 'Inactive'}</span>
+                </span>
+                <span>{product.deviceName ? `${product.deviceName} · ` : ''}{product.category || 'Uncategorized'}{product.strength ? ` · ${product.strength}` : ''} · {flavors.length} flavor{flavors.length === 1 ? '' : 's'}</span>
                 <span className="flavor-chips"><FlavorChips flavors={flavors} /></span>
               </span>
               <span className="product-row__actions">
