@@ -78,7 +78,7 @@ function Products() {
       products={coreProducts}
       title={home.productShowcaseTitle || 'Our Products'}
       limit={coreProducts.length}
-      className="showcase-section--core showcase-section--products"
+      className={`showcase-section--core showcase-section--products${coreProducts.length && coreProducts.every((product) => product.showcaseImageFit === 'contain') ? ' showcase-section--catalog' : ''}`}
       showViewAll={false}
     />
     </>
