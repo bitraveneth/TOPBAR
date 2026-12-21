@@ -8,6 +8,25 @@ export function productIsActive(product) {
   return product?.active !== false
 }
 
+export const REQUIRED_TOPBAR_SLUGS = ['topbar-8000-puffs', 'topbar-40000-puffs', 'topbar-50000-puffs', 'topbar-60000-puffs']
+
+export function homepageShowcaseSlugs(home, items) {
+  const seen = new Set()
+  const list = []
+  function add(slug) {
+    const clean = String(slug || '').trim()
+    if (!clean || seen.has(clean)) return
+    seen.add(clean)
+    list.push(clean)
+  }
+  for (const slug of home?.featuredProductSlugs || []) add(slug)
+  for (const slug of REQUIRED_TOPBAR_SLUGS) add(slug)
+  for (const product of items || []) {
+    if (product?.featured && productIsActive(product)) add(product.slug)
+  }
+  return list
+}
+
 export function publicCategories(doc) {
   const activeItems = (doc?.items || []).filter(productIsActive)
   return productCategories({ categories: doc?.categories, items: activeItems })

@@ -8,7 +8,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductShowcase from '../components/sections/ProductShowcase'
 import { useCms } from '../contexts/useCms'
-import { productIsActive, publicCategories } from '../lib/productCategories'
+import { homepageShowcaseSlugs, productIsActive, publicCategories, REQUIRED_TOPBAR_SLUGS } from '../lib/productCategories'
 
 const SHOWCASE_ACCENT_BY_SLUG = {
   'topbar-8000-puffs': '#CCFF00',
@@ -16,8 +16,6 @@ const SHOWCASE_ACCENT_BY_SLUG = {
   'topbar-50000-puffs': '#FF6B35',
   'topbar-60000-puffs': '#B48CFF',
 }
-
-const REQUIRED_TOPBAR_SLUGS = ['topbar-8000-puffs', 'topbar-40000-puffs', 'topbar-50000-puffs', 'topbar-60000-puffs']
 
 function Products() {
   const { merged } = useCms()
@@ -30,8 +28,8 @@ function Products() {
   )
   const categories = publicCategories({ categories: merged.products?.categories, items: activeItems })
   const featuredProductSlugs = useMemo(
-    () => Array.from(new Set([...(home.featuredProductSlugs || []), ...REQUIRED_TOPBAR_SLUGS])),
-    [home.featuredProductSlugs],
+    () => homepageShowcaseSlugs({ featuredProductSlugs: home.featuredProductSlugs }, merged.products?.items),
+    [home.featuredProductSlugs, merged.products?.items],
   )
 
   const coreProducts = useMemo(

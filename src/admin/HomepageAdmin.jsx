@@ -4,12 +4,16 @@
  * GitHub: https://github.com/bitraveneth
  * Contact: meetalex@protonmail.com
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import MediaField from './cms/MediaField'
 import { newId, saveDocument, useDocument } from './cms/useDocument'
+import { adminFetch } from '../lib/adminApi'
+import { productIsActive, REQUIRED_TOPBAR_SLUGS } from '../lib/productCategories'
 
 const SECTIONS = [
   { id: 'hero', label: 'Hero' },
+  { id: 'products', label: 'Our Products' },
   { id: 'videos', label: 'Videos' },
   { id: 'details', label: 'Details' },
 ]
@@ -40,12 +44,15 @@ function blankFilm() {
 }
 
 export default function HomepageAdmin() {
-  const { data: home, setData: setHome, error: homeError } = useDocument('home')
-  const { data: site, setData: setSite, error: siteError } = useDocument('site')
+  const { data: home, setData: setHome, error: homeError, synced: homeSynced } = useDocument('home')
+  const { data: site, setData: setSite, error: siteError, synced: siteSynced } = useDocument('site')
+  const { data: products, setData: setProducts, error: productsError, synced: productsSynced } = useDocument('products')
   const [section, setSection] = useState('hero')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(false)
+  const featuredTouched = useRef(false)
+  const synced = homeSynced && siteSynced && productsSynced
   const films = home.brandVideo?.films || []
   const slides = home.heroSlides || []
 
@@ -80,12 +87,33 @@ export default function HomepageAdmin() {
   }
 
   async function save() {
+    if (!synced) {
+      setError('The catalog is still loading. Try again in a moment.')
+      return
+    }
     setSaving(true)
     setError('')
     setNotice('')
     try {
       await saveDocument('site', site)
       await saveDocument('home', home)
+      if (featuredTouched.current && productsSynced && !productsError) {
+        const latest = await adminFetch('/api/admin/cms')
+        const live = latest.documents?.products
+        if (live?.items) {
+          const featuredBySlug = Object.fromEntries((products.items || []).map((item) => [item.slug, Boolean(item.featured)]))
+          const savedProducts = await saveDocument('products', {
+            ...live,
+            items: live.items.map((item) => (
+              Object.prototype.hasOwnProperty.call(featuredBySlug, item.slug)
+                ? { ...item, featured: featuredBySlug[item.slug] }
+                : item
+            )),
+          })
+          setProducts(savedProducts.data)
+          featuredTouched.current = false
+        }
+      }
       setNotice('Homepage saved. Reload the public site to see it.')
     } catch (err) {
       setError(err.message)
@@ -94,16 +122,26 @@ export default function HomepageAdmin() {
     }
   }
 
-  const loadError = error || homeError || siteError
+  function setProductFeatured(slug, featured) {
+    featuredTouched.current = true
+    setProducts((current) => ({
+      ...current,
+      items: (current.items || []).map((item) => (item.slug === slug ? { ...item, featured } : item)),
+    }))
+  }
+
+  const loadError = error || homeError || siteError || productsError
+  const catalogReady = productsSynced && !productsError
+  const catalogItems = catalogReady ? (products.items || []) : []
 
   return (
     <div className="admin-page cms-stack">
       <header className="admin-page__head">
         <div>
           <h1>Homepage</h1>
-          <p>Edit one section at a time. Start with the hero, then the videos, then the header details. Images must be under 1 MB. Videos must be under 20 MB.</p>
+          <p>Edit one section at a time. Our Products picks which catalog items appear on the homepage. Images must be under 1 MB. Videos must be under 20 MB.</p>
         </div>
-        <button type="button" className="admin-btn" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+        <button type="button" className="admin-btn" onClick={save} disabled={saving || !synced}>{saving ? 'Saving…' : 'Save'}</button>
       </header>
       {loadError ? <p className="admin-error">{loadError}</p> : null}
       {notice ? <p className="admin-note">{notice}</p> : null}
@@ -157,6 +195,39 @@ export default function HomepageAdmin() {
               </button>
             </article>
           ))}
+        </section>
+      ) : null}
+
+      {section === 'products' ? (
+        <section className="cms-card">
+          <h2>Our Products</h2>
+          <p className="media-field__hint">
+            Tick a product to show it on the homepage. A new category only appears in the Products menu until you add one of its products here.
+          </p>
+          {!catalogReady ? <p className="media-field__hint">Loading catalog…</p> : null}
+          <div className="home-product-picks" data-ready={catalogReady ? 'true' : 'false'}>
+            {catalogItems.map((product) => {
+              const locked = REQUIRED_TOPBAR_SLUGS.includes(product.slug)
+              const checked = locked || Boolean(product.featured)
+              const active = productIsActive(product)
+              return (
+                <label key={product.slug} className={`home-product-pick${active ? '' : ' is-inactive'}`}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={locked || saving || !synced}
+                    onChange={(event) => setProductFeatured(product.slug, event.target.checked)}
+                  />
+                  {product.image ? <img src={product.image} alt="" /> : <span className="media-thumb media-thumb--empty">None</span>}
+                  <span>
+                    <strong>{product.name}</strong>
+                    <em>{product.category || 'Uncategorized'}{active ? '' : ' · Inactive'}{locked ? ' · always on the homepage' : ''}</em>
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+          <p className="media-field__hint">Need a new product first? <Link to="/admin/products/new">Add a product</Link>.</p>
         </section>
       ) : null}
 

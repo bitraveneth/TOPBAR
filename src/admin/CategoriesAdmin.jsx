@@ -154,7 +154,7 @@ export default function CategoriesAdmin() {
       <header className="admin-page__head">
         <div>
           <h1>Categories</h1>
-          <p>Add a name here. It appears inside the Products menu and can be used on a product.</p>
+          <p>Add a name here. It appears inside the Products menu. To also show a product on the homepage Our Products section, open the product and tick Show in Our Products.</p>
         </div>
         <Link className="admin-btn admin-btn--ghost" to="/admin/menu">Open menu</Link>
       </header>

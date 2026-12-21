@@ -930,6 +930,35 @@ html:has(.admin-login) body,
 .cms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .cms-grid--variant { grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1.3fr) auto; align-items: end; }
 .cms-checks { display: flex; flex-wrap: wrap; gap: 1rem; }
+.home-product-picks { display: grid; gap: 0.45rem; }
+.home-product-pick {
+  display: grid;
+  grid-template-columns: 16px 42px minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text-secondary);
+}
+.home-product-pick input { width: 16px; height: 16px; accent-color: #ccff00; }
+.home-product-pick img,
+.home-product-pick .media-thumb {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #070907;
+}
+.home-product-pick span { display: grid; gap: 0.12rem; min-width: 0; }
+.home-product-pick strong { color: var(--text-primary); font-size: 0.92rem; }
+.home-product-pick em {
+  color: var(--text-muted);
+  font-style: normal;
+  font-size: 0.75rem;
+}
+.home-product-pick.is-inactive { opacity: 0.62; }
 
 .media-field { display: grid; gap: 0.4rem; min-width: 0; }
 .media-field > span,
@@ -1255,6 +1284,11 @@ html:has(.admin-login) body,
   background: #3a2a12;
   color: #ffd27a;
   box-shadow: inset 0 0 0 1px #6a4e1e;
+}
+.product-status--home {
+  background: #1c2a18;
+  color: #d6ff3e;
+  box-shadow: inset 0 0 0 1px #3c5230;
 }
 .product-row.is-inactive { border-color: #6a4e1e; }
 .product-editor h1 + .product-status { margin: 0.15rem 0 0.45rem; }

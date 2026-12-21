@@ -133,6 +133,7 @@ export default function ProductsAdmin() {
                 <span className="product-row__name">
                   <strong>{product.name}</strong>
                   <span className={`product-status${active ? ' product-status--active' : ' product-status--inactive'}`}>{active ? 'Active' : 'Inactive'}</span>
+                  {product.featured ? <span className="product-status product-status--home">Home</span> : null}
                 </span>
                 <span>{product.deviceName ? `${product.deviceName} · ` : ''}{product.category || 'Uncategorized'}{product.strength ? ` · ${product.strength}` : ''} · {flavors.length} flavor{flavors.length === 1 ? '' : 's'}</span>
                 <span className="flavor-chips"><FlavorChips flavors={flavors} /></span>

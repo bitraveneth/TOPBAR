@@ -156,6 +156,7 @@ export default function ProductEditor() {
       category,
       strength: String(product.strength || '').trim(),
       active: product.active !== false,
+      featured: Boolean(product.featured),
       specs: specsText.split('\n').map((line) => line.trim()).filter(Boolean),
       showFeatureShowcase: Boolean(product.showFeatureShowcase),
       featureShowcase: cleanFeatureTiles(product.featureShowcase),
@@ -277,7 +278,7 @@ export default function ProductEditor() {
               <textarea rows={4} value={product.description || ''} onChange={(event) => setField('description', event.target.value)} />
             </label>
             <div className="cms-checks">
-              <label className="admin-remember"><input type="checkbox" checked={Boolean(product.featured)} onChange={(event) => setField('featured', event.target.checked)} /> Featured</label>
+              <label className="admin-remember"><input type="checkbox" checked={Boolean(product.featured)} onChange={(event) => setField('featured', event.target.checked)} /> Show in Our Products on the homepage</label>
               <label className="admin-remember"><input type="checkbox" checked={Boolean(product.isNew)} onChange={(event) => setField('isNew', event.target.checked)} /> Mark as new</label>
               <label className="admin-remember"><input type="checkbox" checked={product.active !== false} onChange={(event) => setField('active', event.target.checked)} /> Active on the website</label>
             </div>

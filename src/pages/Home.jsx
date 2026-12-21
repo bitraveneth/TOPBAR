@@ -18,7 +18,7 @@ const NewsletterSignup = lazy(() => import('../components/sections/NewsletterSig
 
 import { useCms } from '../contexts/useCms'
 import { buildFlavorShuffleSeed, seededShuffle } from '../lib/shuffleFlavors'
-import { productIsActive } from '../lib/productCategories'
+import { homepageShowcaseSlugs, productIsActive, REQUIRED_TOPBAR_SLUGS } from '../lib/productCategories'
 
 const DESKTOP_TOPBAR_ZOOM_MQ = '(min-width: 769px)'
 
@@ -29,12 +29,14 @@ const SHOWCASE_ACCENT_BY_SLUG = {
   'topbar-60000-puffs': '#B48CFF',
 }
 
-const REQUIRED_TOPBAR_SLUGS = ['topbar-8000-puffs', 'topbar-40000-puffs', 'topbar-50000-puffs', 'topbar-60000-puffs']
-
 function Home() {
   const { merged } = useCms()
   const home = merged.home || {}
   const featuredProductSlugs = useMemo(
+    () => homepageShowcaseSlugs({ featuredProductSlugs: home.featuredProductSlugs }, merged.products?.items),
+    [home.featuredProductSlugs, merged.products?.items],
+  )
+  const flavorSourceSlugs = useMemo(
     () => Array.from(new Set([...(home.featuredProductSlugs || []), ...REQUIRED_TOPBAR_SLUGS])),
     [home.featuredProductSlugs],
   )
@@ -52,6 +54,7 @@ function Home() {
           description: '',
           image: product.image,
           showcaseImagePosition: product.showcaseImagePosition,
+          showcaseImageFit: product.showcaseImageFit || (REQUIRED_TOPBAR_SLUGS.includes(product.slug) ? 'cover' : 'contain'),
           showcaseAccentColor: SHOWCASE_ACCENT_BY_SLUG[product.slug],
           link: `/products/${product.slug}`,
         }))
@@ -62,7 +65,7 @@ function Home() {
   const bestFlavorGroups = useMemo(() => {
     const productsList = (merged.products?.items ?? []).filter(productIsActive)
     const flavorOrderBySlug = home.flavorOrderBySlug || {}
-    const products = featuredProductSlugs
+    const products = flavorSourceSlugs
       .map((slug) => productsList.find((product) => product.slug === slug))
       .filter(Boolean)
 
@@ -87,7 +90,7 @@ function Home() {
 
     if (!flavorPool.length) return []
 
-    const shuffleSeed = buildFlavorShuffleSeed(featuredProductSlugs, flavorOrderBySlug)
+    const shuffleSeed = buildFlavorShuffleSeed(flavorSourceSlugs, flavorOrderBySlug)
     const shuffled = seededShuffle(flavorPool, shuffleSeed)
     const targetCards = 12
     const filledFlavors = Array.from({ length: targetCards }, (_, idx) => ({
@@ -102,7 +105,7 @@ function Home() {
         flavors: filledFlavors,
       },
     ]
-  }, [merged.products?.items, featuredProductSlugs, home.flavorOrderBySlug])
+  }, [merged.products?.items, flavorSourceSlugs, home.flavorOrderBySlug])
 
   const heroSlides = home.heroSlides || []
   const brandVideo = home.brandVideo || {}
