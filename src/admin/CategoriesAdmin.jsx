@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { saveDocument, useDocument } from './cms/useDocument'
 import { productCategories } from '../lib/productCategories'
+import ConfirmDialog from './ConfirmDialog'
 
 export default function CategoriesAdmin() {
   const { data, setData, error, synced } = useDocument('products')
@@ -16,6 +17,10 @@ export default function CategoriesAdmin() {
   const [name, setName] = useState('')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState(null)
+  const pendingUsed = pendingDelete
+    ? items.filter((product) => String(product.category || '').toLowerCase() === pendingDelete.toLowerCase()).length
+    : 0
 
   async function addCategory(event) {
     event.preventDefault()
@@ -42,10 +47,11 @@ export default function CategoriesAdmin() {
     }
   }
 
-  async function removeCategory(category) {
-    const used = items.filter((product) => String(product.category || '').toLowerCase() === category.toLowerCase())
-    if (used.length) {
-      setFormError(`${category} is used by ${used.length} product${used.length === 1 ? '' : 's'}. Move those products first.`)
+  async function removeCategory() {
+    const category = pendingDelete
+    if (!category) return
+    if (pendingUsed) {
+      setPendingDelete(null)
       return
     }
     if (!synced) {
@@ -60,6 +66,7 @@ export default function CategoriesAdmin() {
         categories: categories.filter((item) => item.toLowerCase() !== category.toLowerCase()),
       })
       setData(saved.data)
+      setPendingDelete(null)
     } catch (err) {
       setFormError(err.message)
     } finally {
@@ -97,12 +104,26 @@ export default function CategoriesAdmin() {
               </span>
               <span className="product-row__actions">
                 <Link className="product-row__edit" to={`/products?cat=${encodeURIComponent(category)}`}>View</Link>
-                <button type="button" className="admin-btn admin-btn--danger" disabled={saving || !synced} onClick={() => removeCategory(category)}>Delete</button>
+                <button type="button" className="admin-btn admin-btn--danger" disabled={saving || !synced} onClick={() => { setFormError(''); setPendingDelete(category) }}>Delete</button>
               </span>
             </article>
           )
         })}
       </div>
+      {pendingDelete ? (
+        <ConfirmDialog
+          title={pendingUsed ? "Can't delete this category" : 'Delete this category?'}
+          message={pendingUsed
+            ? `${pendingDelete} is used by ${pendingUsed} product${pendingUsed === 1 ? '' : 's'}. Move those products first.`
+            : `${pendingDelete} will be removed from the Products menu and from this list.`}
+          confirmLabel={pendingUsed ? 'OK' : 'Delete'}
+          busyLabel="Deleting…"
+          tone={pendingUsed ? 'accent' : 'danger'}
+          busy={saving}
+          onCancel={() => { if (!saving) setPendingDelete(null) }}
+          onConfirm={removeCategory}
+        />
+      ) : null}
     </div>
   )
 }
