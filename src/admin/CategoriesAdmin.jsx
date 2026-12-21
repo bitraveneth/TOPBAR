@@ -174,14 +174,26 @@ export default function CategoriesAdmin() {
             <article key={category} className={`product-row category-row${isEditing ? ' category-row--editing' : ''}`}>
               {isEditing ? (
                 <form className="category-edit" onSubmit={saveEdit}>
-                  <label className="admin-field category-edit__field">
-                    <span>Category name</span>
-                    <input value={editName} onChange={(event) => setEditName(event.target.value)} autoFocus />
-                  </label>
-                  <div className="category-edit__actions">
-                    <button type="button" className="admin-btn admin-btn--ghost" disabled={saving} onClick={cancelEdit}>Cancel</button>
-                    <button type="submit" className="admin-btn" disabled={saving || !synced}>{saving ? 'Saving…' : 'Save'}</button>
-                  </div>
+                  <span className="product-row__copy">
+                    <input
+                      className="category-inline-input"
+                      value={editName}
+                      onChange={(event) => setEditName(event.target.value)}
+                      aria-label="Category name"
+                      autoFocus
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          event.preventDefault()
+                          cancelEdit()
+                        }
+                      }}
+                    />
+                    <span>{count} product{count === 1 ? '' : 's'} · /products?cat={encodeURIComponent(editName.trim() || category)}</span>
+                  </span>
+                  <span className="product-row__actions category-edit__actions">
+                    <button type="button" className="category-mini-btn" disabled={saving} onClick={cancelEdit}>Cancel</button>
+                    <button type="submit" className="category-mini-btn category-mini-btn--save" disabled={saving || !synced}>{saving ? 'Saving…' : 'Save'}</button>
+                  </span>
                 </form>
               ) : (
                 <>
