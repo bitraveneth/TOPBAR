@@ -2,7 +2,7 @@
 
 The marketing pages are a **static single-page app**. You build them once, then Nginx serves the `dist/` folder.
 
-From **v3.0.0**, product verification and the admin desk also need a Node API and Postgres running on the server. See [Updating to v3.0.0](#updating-to-v300) and [RELEASE-v3.0.0.md](./RELEASE-v3.0.0.md).
+From **v3.0.0**, product verification and the admin desk also need a Node API and Postgres running on the server. See [Updating to v3.1.0](#updating-to-v310), [RELEASE-v3.1.0.md](./RELEASE-v3.1.0.md), and [RELEASE-v3.0.0.md](./RELEASE-v3.0.0.md).
 
 ---
 
@@ -46,8 +46,8 @@ On your build machine (local PC or server):
 git clone https://github.com/bitraveneth/TOPBAR.git
 cd TOPBAR
 
-# Use the v3 release
-git checkout v3.0.0
+# Use the current v3 release
+git checkout v3.1.0
 
 # Install exact dependencies and build
 npm ci
@@ -78,7 +78,7 @@ If Node is installed on the VPS:
 ```bash
 ssh user@your-server-ip
 cd /var/www/topbar   # or your deploy path
-git pull origin main   # or checkout v3.0.0
+git pull origin main   # or checkout v3.1.0
 npm ci
 npm run build
 ```
@@ -211,14 +211,16 @@ sudo ufw enable
 
 ---
 
-## Updating to v3.0.0
+## Updating to v3.1.0
 
-v3 adds the product check and the admin desk. The marketing pages are still the built `dist/` folder. The check itself needs the API process and a Postgres database. Full steps are in [RELEASE-v3.0.0.md](./RELEASE-v3.0.0.md).
+v3.1.0 adds catalog tools in the admin desk (categories, product status, homepage Our Products). Verification codes, imports, and check history stay in the same Postgres database.
+
+Use `npx prisma migrate deploy` only. Do **not** run `prisma migrate reset` or drop the database. Keep the existing `.env` and `DATABASE_URL`. Full steps are in [RELEASE-v3.1.0.md](./RELEASE-v3.1.0.md).
 
 ```bash
 cd /var/www/topbar
 git fetch --tags
-git checkout v3.0.0
+git checkout v3.1.0
 npm ci
 npx prisma generate
 npx prisma migrate deploy
@@ -303,7 +305,7 @@ Set `NODE_ENV=production` when you start the API so the sign-in cookie is marked
 
 ## Quick checklist
 
-- [ ] `git checkout v3.0.0`
+- [ ] `git checkout v3.1.0`
 - [ ] `npm ci && npm run build`
 - [ ] `dist/` on server at Nginx `root`
 - [ ] `try_files` SPA fallback configured
@@ -313,4 +315,4 @@ Set `NODE_ENV=production` when you start the API so the sign-in cookie is marked
 
 ---
 
-*See also [RELEASE-v3.0.0.md](./RELEASE-v3.0.0.md) and [project-guide.md](./project-guide.md).*
+*See also [RELEASE-v3.1.0.md](./RELEASE-v3.1.0.md), [RELEASE-v3.0.0.md](./RELEASE-v3.0.0.md), and [project-guide.md](./project-guide.md).*

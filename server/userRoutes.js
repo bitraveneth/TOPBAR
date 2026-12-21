@@ -8,7 +8,7 @@ import express from 'express'
 import prisma from './db.js'
 import { hashPassword } from './passwords.js'
 import { ROLES, hasPermission, publicUser } from './permissions.js'
-import { countOtherSuperadmins, readNewUser } from './users.js'
+import { countOtherSuperadmins, normalizeUsername, readNewUser } from './users.js'
 
 function asyncRoute(handler) {
   return (req, res, next) => {
@@ -87,6 +87,14 @@ export function userRouter() {
       return
     }
     const data = { displayName, role, active }
+    if (req.body?.username !== undefined) {
+      const username = normalizeUsername(req.body.username)
+      if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
+        res.status(400).json({ error: 'Username must be 3–32 letters, numbers, dots, or dashes.' })
+        return
+      }
+      data.username = username
+    }
     if (req.body?.password) {
       const password = String(req.body.password)
       if (password.length < 8 || password.length > 200) {
@@ -95,8 +103,16 @@ export function userRouter() {
       }
       data.passwordHash = hashPassword(password)
     }
-    const saved = await prisma.adminUser.update({ where: { id: current.id }, data })
-    res.json(publicUser(saved))
+    try {
+      const saved = await prisma.adminUser.update({ where: { id: current.id }, data })
+      res.json(publicUser(saved))
+    } catch (error) {
+      if (error?.code === 'P2002') {
+        res.status(409).json({ error: 'That username is already in use.' })
+        return
+      }
+      throw error
+    }
   }))
 
   router.delete('/:id', asyncRoute(async (req, res) => {

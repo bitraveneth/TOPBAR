@@ -34,6 +34,28 @@ function PasswordReset({ onSave }) {
   )
 }
 
+function UsernameReset({ current, onSave }) {
+  const [username, setUsername] = useState(current)
+  return (
+    <label className="admin-field">
+      <span>Username</span>
+      <div className="media-field__row">
+        <input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="off" />
+        <button
+          type="button"
+          className="admin-btn admin-btn--ghost"
+          onClick={() => {
+            const next = username.trim()
+            if (next && next !== current) onSave(next)
+          }}
+        >
+          Update
+        </button>
+      </div>
+    </label>
+  )
+}
+
 export default function UsersPage() {
   const navigate = useNavigate()
   const { user } = useAdminSession()
@@ -174,6 +196,7 @@ export default function UsersPage() {
                   {ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
+              <UsernameReset key={person.username} current={person.username} onSave={(username) => updateUser(person.id, { username })} />
               <PasswordReset onSave={(password) => updateUser(person.id, { password })} />
             </div>
             <div className="code-create__actions">
