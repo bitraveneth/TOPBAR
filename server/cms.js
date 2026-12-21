@@ -13,6 +13,7 @@ import sharp from 'sharp'
 import prisma from './db.js'
 import { hasPermission } from './permissions.js'
 import { IMAGE_MAX_BYTES, VIDEO_MAX_BYTES, mediaSizeError } from '../src/lib/mediaLimits.js'
+import { publicUploadUrl, rewriteUploadUrls } from './uploads.js'
 
 export const CMS_KEYS = new Set([
   'site',
@@ -95,7 +96,7 @@ export function uploadMedia(req, res, next) {
 export async function readDocuments() {
   const rows = await prisma.cmsDocument.findMany()
   const documents = {}
-  for (const row of rows) documents[row.key] = row.data
+  for (const row of rows) documents[row.key] = rewriteUploadUrls(row.data)
   return documents
 }
 
@@ -126,7 +127,7 @@ function requireContent(req, res, next) {
 function presentMedia(row) {
   return {
     id: row.id,
-    url: row.url,
+    url: publicUploadUrl(row.url),
     originalName: row.originalName,
     mime: row.mime,
     size: row.size,
@@ -194,7 +195,7 @@ export function cmsRouter() {
         originalName: String(req.file.originalname || 'file').slice(0, 180),
         mime: stored.mime,
         size: stored.size,
-        url: `/uploads/cms/${stored.filename}`,
+        url: publicUploadUrl(`/uploads/cms/${stored.filename}`),
         kind: kindFor(stored.mime),
       },
     })
