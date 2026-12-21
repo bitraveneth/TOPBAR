@@ -8039,6 +8039,21 @@ p { color: var(--text-secondary); }
   padding: clamp(0.2rem, 0.6vw, 0.45rem);
 }
 
+.detail-spec-bento__hero--fit {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+.detail-spec-bento__hero--fit img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(52vh, 480px);
+  object-fit: contain;
+  object-position: center center;
+  filter: none;
+}
+
 .detail-spec-bento__hero img {
   width: min(100%, 500px);
   height: auto;
@@ -8114,6 +8129,26 @@ p { color: var(--text-secondary); }
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--accent) 76%, #ffffff 8%);
   box-shadow: 0 10px 18px rgba(120, 168, 28, 0.18);
+}
+
+.detail-spec-bento__card--photo {
+  grid-template-columns: 1fr;
+  padding: 0.7rem 0.75rem 0.85rem;
+  background: transparent;
+  overflow: hidden;
+}
+
+.detail-spec-bento__card--photo img {
+  width: 100%;
+  max-height: 140px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  background: transparent;
+}
+
+.detail-spec-bento__card--mini.detail-spec-bento__card--photo img {
+  max-height: 88px;
 }
 
 .detail-spec-bento__icon {
@@ -9295,6 +9330,11 @@ p { color: var(--text-secondary); }
 }
 
 /* Light-theme detail overrides placed late to beat base dark rules */
+:root[data-theme='light'] .detail-spec-bento__hero--fit,
+:root[data-theme='light'] .detail-spec-bento__card--photo {
+  background: transparent;
+}
+
 :root[data-theme='light'] .detail-spec-bento {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
   background:

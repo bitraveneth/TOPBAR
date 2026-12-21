@@ -13,10 +13,10 @@ import { productDetailImageProps } from '../lib/responsiveImage'
 import { productIsActive } from '../lib/productCategories'
 import { productFeatureTiles, shouldShowProductFeatures } from '../lib/productFeatureShowcase'
 import { categoryExploreItems } from '../lib/productExplore'
-import { keySpecShowcaseTiles } from '../lib/productKeySpecs'
+import { featureBentoCards, genericKeySpecCards, seriesKeySpecCards, seriesKeySpecHero } from '../lib/productKeySpecs'
 import { clearProductImagePreload, preloadProductImage } from '../lib/productImagePreload'
 import ShareMenu from '../components/shared/ShareMenu'
-import FeatureShowcaseBoard from '../components/product/FeatureShowcaseBoard'
+import SpecBento from '../components/product/SpecBento'
 
 function DetailCoverflow({ items }) {
   const [coverflowIndex, setCoverflowIndex] = useState(0)
@@ -190,17 +190,20 @@ function ProductDetail() {
     return product ? categoryExploreItems(catalog, product) : []
   }, [merged.products?.items, product])
 
-  const keySpecTiles = useMemo(
-    () => (product ? keySpecShowcaseTiles(product, activeVariant) : []),
-    [product, activeVariant],
+  const keySpecCards = isTopbarSeries
+    ? seriesKeySpecCards(product?.slug)
+    : genericKeySpecCards(product?.specs)
+  const keySpecsHeroImage = isTopbarSeries
+    ? seriesKeySpecHero(product?.slug, product?.keySpecHeroImage || product?.image || activeImage)
+    : (product?.keySpecHeroImage || product?.image || activeImage)
+  const showKeySpecsSection = isTopbarSeries || (
+    product?.showKeySpecs === true && (keySpecCards.length > 0 || Boolean(keySpecsHeroImage))
   )
-  const showKeySpecsSection = isTopbarSeries
-    ? keySpecTiles.length > 0
-    : (product?.showKeySpecs === true && keySpecTiles.length > 0)
   const keySpecsTitle = isTopbarSeries
     ? seriesSpecsTitle
     : `${product?.deviceName || product?.name || 'Product'} Key Specs`
-  const showKeySpecHeading = product?.showKeySpecHeading !== false
+  const featureHeroImage = featureShowcaseTiles[0]?.image || product?.image || activeImage
+  const featureCards = featureBentoCards(featureShowcaseTiles)
 
   if (!product) {
     return (
@@ -354,21 +357,23 @@ function ProductDetail() {
         </div>
 
         {!isTopbarSeries && showFeatureSection ? (
-          <FeatureShowcaseBoard
+          <SpecBento
             title="Product Features"
             showHeading={showProductFeaturesHeading}
-            tiles={featureShowcaseTiles}
-            productName={product.name}
+            heroImage={featureHeroImage}
+            heroAlt={`${product.name} features`}
+            cards={featureCards}
           />
         ) : null}
 
         {showKeySpecsSection ? (
-          <FeatureShowcaseBoard
+          <SpecBento
             title={keySpecsTitle}
-            showHeading={showKeySpecHeading}
-            tiles={keySpecTiles}
-            productName={product.name}
-            boardClassName="detail-feature-board--key-specs"
+            showHeading={product.showKeySpecHeading !== false}
+            heroImage={keySpecsHeroImage}
+            heroAlt={`${product.name} product and package`}
+            heroClassName={`${isTopbar40000 ? 'detail-spec-bento__hero--40000' : ''}${isTopbar8000 ? ' detail-spec-bento__hero--8000' : ''}`.trim()}
+            cards={keySpecCards}
           />
         ) : null}
 

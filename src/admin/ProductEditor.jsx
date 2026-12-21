@@ -302,7 +302,7 @@ export default function ProductEditor() {
                 Show on product page
               </label>
             </div>
-            <p className="media-field__hint">Optional. Leave off unless this product needs feature images under the main photo.</p>
+            <p className="media-field__hint">Optional. Uses the same layout as TOPBAR Key Specs. First image is the large product photo; the rest become smaller cards.</p>
             {product.showFeatureShowcase ? (
               <>
                 <p className="media-field__hint">Shared images for every flavor. You can add different images on each flavor row instead.</p>
@@ -441,70 +441,18 @@ export default function ProductEditor() {
                 Show on product page
               </label>
             </div>
-            <p className="media-field__hint">Optional. Uses the same image layout as Product Features. Add product pictures here; they can be different sizes.</p>
+            <p className="media-field__hint">Optional for catalog products. TOPBAR puff products already show Key Specs. Add a hero photo and one spec per line.</p>
             {product.showKeySpecs ? (
-              <>
-                {(product.keySpecShowcase || []).map((tile, index) => (
-                  <div key={`key-spec-${index}`} className="feature-tile-row">
-                    <MediaField
-                      label="Key spec image"
-                      accept="image/*"
-                      hint={false}
-                      value={tile.image || ''}
-                      onChange={(image) => {
-                        markEdited()
-                        setProduct((current) => ({
-                          ...current,
-                          keySpecShowcase: (current.keySpecShowcase || []).map((item, itemIndex) => (
-                            itemIndex === index ? { ...item, image } : item
-                          )),
-                        }))
-                      }}
-                    />
-                    <label className="admin-field">
-                      <span>Title (optional)</span>
-                      <input
-                        value={tile.title || ''}
-                        onChange={(event) => {
-                          markEdited()
-                          const title = event.target.value
-                          setProduct((current) => ({
-                            ...current,
-                            keySpecShowcase: (current.keySpecShowcase || []).map((item, itemIndex) => (
-                              itemIndex === index ? { ...item, title } : item
-                            )),
-                          }))
-                        }}
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn--danger"
-                      onClick={() => setField('keySpecShowcase', (product.keySpecShowcase || []).filter((_, itemIndex) => itemIndex !== index))}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--ghost"
-                  onClick={() => setField('keySpecShowcase', [...(product.keySpecShowcase || []), { title: '', image: '' }])}
-                >
-                  Add key spec image
-                </button>
-                <label className="admin-remember">
-                  <input
-                    type="checkbox"
-                    checked={product.showKeySpecHeading !== false}
-                    onChange={(event) => setField('showKeySpecHeading', event.target.checked)}
-                  />
-                  Show Key Specs heading
-                </label>
-              </>
+              <MediaField
+                label="Key specs product photo"
+                accept="image/*"
+                hint={false}
+                value={product.keySpecHeroImage || ''}
+                onChange={(image) => setField('keySpecHeroImage', image)}
+              />
             ) : null}
             <label className="admin-field">
-              <span>Short specs list (optional text, one per line)</span>
+              <span>Specs, one per line</span>
               <textarea rows={4} value={specsText} onChange={(event) => { markEdited(); setSpecsText(event.target.value) }} />
             </label>
           </section>
