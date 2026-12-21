@@ -1,5 +1,33 @@
 [
   {
+    "slug": "d51039-10mg",
+    "name": "D51039 10mg",
+    "deviceName": "D51039",
+    "category": "Device",
+    "strength": "10mg",
+    "tagline": "Device pod, 10mg",
+    "description": "D51039 device pod with 10mg nicotine strength. This is a device product, not a disposable.",
+    "image": "/images/products/d51039-10mg.webp",
+    "specs": ["Device", "Pod", "10mg"],
+    "colorVariants": [],
+    "featured": true,
+    "isNew": true
+  },
+  {
+    "slug": "d51039-20mg",
+    "name": "D51039 20mg",
+    "deviceName": "D51039",
+    "category": "Device",
+    "strength": "20mg",
+    "tagline": "Device pod, 20mg",
+    "description": "D51039 device pod with 20mg nicotine strength. This is a device product, not a disposable.",
+    "image": "/images/products/d51039-20mg.webp",
+    "specs": ["Device", "Pod", "20mg"],
+    "colorVariants": [],
+    "featured": true,
+    "isNew": true
+  },
+  {
     "slug": "aegis-legend-5",
     "name": "Aegis Legend 5",
     "category": "Box Mod",

@@ -138,6 +138,7 @@
     }
   ],
   "categories": [
+    { "name": "Device", "image": "/images/products/d51039-10mg.webp", "link": "/products?cat=Device" },
     { "name": "Pod", "image": "https://placehold.co/400x300/0d0d1a/333333?text=Pod", "link": "/products?cat=Pod" },
     { "name": "Pod Mod", "image": "https://placehold.co/400x300/0a0a18/333333?text=Pod+Mod", "link": "/products?cat=Pod+Mod" },
     { "name": "Box Mod", "image": "https://placehold.co/400x300/140d0d/333333?text=Box+Mod", "link": "/products?cat=Box+Mod" },
@@ -174,7 +175,6 @@
         "title": "Digital screen flagship device",
         "poster": "/images/video/topbar-lw04-poster.jpg",
         "mp4": "/videos/topbar-lw04-promo.mp4",
-        "mov": "/videos/topbar-lw04-promo.mov",
         "fallbackTitle": "Preview TOPBAR 40000",
         "fallbackMessage": "Tap play to watch the 40000 puff product video."
       }
