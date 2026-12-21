@@ -19,6 +19,18 @@ export async function ensureSuperadmin() {
   const password = String(process.env.ADMIN_PASSWORD || '')
   if (!username || !password) throw new Error('ADMIN_USERNAME and ADMIN_PASSWORD are required.')
   const existing = await prisma.adminUser.findUnique({ where: { username } })
+  const reset = String(process.env.ADMIN_RESET_PASSWORD || '').trim() === '1'
+  if (existing && reset) {
+    const updated = await prisma.adminUser.update({
+      where: { id: existing.id },
+      data: {
+        passwordHash: hashPassword(password),
+        active: true,
+      },
+    })
+    console.info(`Admin password for ${username} was reset from .env. Remove ADMIN_RESET_PASSWORD=1 after this start.`)
+    return updated
+  }
   if (existing) return existing
   return prisma.adminUser.create({
     data: {
