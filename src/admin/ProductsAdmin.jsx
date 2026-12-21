@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { saveDocument, useDocument } from './cms/useDocument'
 import { productCategories, productIsActive } from '../lib/productCategories'
+import ConfirmDialog from './ConfirmDialog'
 
 function FlavorChips({ flavors }) {
   const shown = flavors.slice(0, 5)
@@ -37,6 +38,7 @@ export default function ProductsAdmin() {
   const [savingCategory, setSavingCategory] = useState(false)
   const [busySlug, setBusySlug] = useState('')
   const [actionError, setActionError] = useState('')
+  const [pendingDelete, setPendingDelete] = useState(null)
   const shown = filter === 'All' ? items : items.filter((product) => product.category === filter)
 
   async function addCategory(event) {
@@ -85,8 +87,9 @@ export default function ProductsAdmin() {
     }
   }
 
-  async function removeProduct(product) {
-    if (!window.confirm(`Delete ${product.name}? This removes it from the website.`)) return
+  async function removeProduct() {
+    const product = pendingDelete
+    if (!product) return
     if (!synced) {
       setActionError('The catalog is still loading. Try again in a moment.')
       return
@@ -95,6 +98,7 @@ export default function ProductsAdmin() {
     setActionError('')
     try {
       await saveItems(items.filter((item) => item.slug !== product.slug))
+      setPendingDelete(null)
     } catch (err) {
       setActionError(err.message)
     } finally {
@@ -146,12 +150,22 @@ export default function ProductsAdmin() {
                 <button type="button" className="admin-btn admin-btn--ghost" disabled={busy || !synced} onClick={() => setActive(product, !active)}>
                   {busy ? 'Saving…' : active ? 'Deactivate' : 'Activate'}
                 </button>
-                <button type="button" className="admin-btn admin-btn--danger" disabled={busy || !synced} onClick={() => removeProduct(product)}>Delete</button>
+                <button type="button" className="admin-btn admin-btn--danger" disabled={busy || !synced} onClick={() => setPendingDelete(product)}>Delete</button>
               </span>
             </article>
           )
         })}
       </div>
+      {pendingDelete ? (
+        <ConfirmDialog
+          title="Delete this product?"
+          message={`${pendingDelete.name} will be removed from the website and from this list.`}
+          image={pendingDelete.image}
+          busy={busySlug === pendingDelete.slug}
+          onCancel={() => { if (!busySlug) setPendingDelete(null) }}
+          onConfirm={removeProduct}
+        />
+      ) : null}
     </div>
   )
 }

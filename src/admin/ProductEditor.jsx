@@ -7,6 +7,7 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import MediaField from './cms/MediaField'
+import ConfirmDialog from './ConfirmDialog'
 import { saveDocument, useDocument } from './cms/useDocument'
 import { productCategories } from '../lib/productCategories'
 
@@ -54,6 +55,7 @@ export default function ProductEditor() {
   const [extraCategories, setExtraCategories] = useState([])
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const keepEdits = edited.current.dirty && edited.current.slug === slug
   const categories = productCategories({ ...data, categories: [...(data.categories || []), ...extraCategories] })
 
@@ -155,7 +157,6 @@ export default function ProductEditor() {
   }
 
   async function remove() {
-    if (!window.confirm(`Remove ${product.name}?`)) return
     setSaving(true)
     try {
       await saveDocument('products', { ...data, items: (data.items || []).filter((item) => item.slug !== slug) })
@@ -163,6 +164,7 @@ export default function ProductEditor() {
     } catch (err) {
       setError(err.message)
       setSaving(false)
+      setConfirmDelete(false)
     }
   }
 
@@ -298,7 +300,7 @@ export default function ProductEditor() {
             <MediaField large label="Product video" accept="video/mp4,video/webm,video/quicktime" value={product.video || ''} onChange={(video) => setField('video', video)} />
           </section>
           {!isNew ? (
-            <button type="button" className="admin-btn admin-btn--danger" onClick={remove}>Delete product</button>
+            <button type="button" className="admin-btn admin-btn--danger" onClick={() => setConfirmDelete(true)}>Delete product</button>
           ) : null}
         </aside>
       </div>
@@ -307,6 +309,16 @@ export default function ProductEditor() {
         <p>{ready.every((step) => step.done) ? 'Ready to save.' : 'Add a name, a category, and a main photo before saving.'}</p>
         <button type="submit" className="admin-btn" disabled={saving || !synced}>{saving ? 'Saving…' : 'Save product'}</button>
       </div>
+      {confirmDelete ? (
+        <ConfirmDialog
+          title="Delete this product?"
+          message={`${product.name} will be removed from the website and from the product list.`}
+          image={product.image}
+          busy={saving}
+          onCancel={() => { if (!saving) setConfirmDelete(false) }}
+          onConfirm={remove}
+        />
+      ) : null}
     </form>
   )
 }
