@@ -31,6 +31,8 @@ const blank = {
   showProductFeaturesHeading: true,
   showKeySpecs: false,
   keySpecHeroImage: '',
+  keySpecShowcase: [],
+  showKeySpecHeading: true,
 }
 
 function slugify(value) {
@@ -48,6 +50,8 @@ function productFrom(data, slug, isNew) {
   if (typeof next.showProductFeaturesHeading !== 'boolean') next.showProductFeaturesHeading = true
   if (typeof next.showKeySpecs !== 'boolean') next.showKeySpecs = false
   if (typeof next.keySpecHeroImage !== 'string') next.keySpecHeroImage = ''
+  if (!Array.isArray(next.keySpecShowcase)) next.keySpecShowcase = []
+  if (typeof next.showKeySpecHeading !== 'boolean') next.showKeySpecHeading = true
   next.colorVariants = next.colorVariants.map((variant) => ({
     ...variant,
     featureShowcase: Array.isArray(variant.featureShowcase) ? variant.featureShowcase : [],
@@ -155,6 +159,8 @@ export default function ProductEditor() {
       showProductFeaturesHeading: product.showProductFeaturesHeading !== false,
       showKeySpecs: Boolean(product.showKeySpecs),
       keySpecHeroImage: String(product.keySpecHeroImage || '').trim(),
+      keySpecShowcase: cleanFeatureTiles(product.keySpecShowcase),
+      showKeySpecHeading: product.showKeySpecHeading !== false,
       colorVariants: (product.colorVariants || [])
         .filter((variant) => variant.name?.trim())
         .map((variant) => ({
@@ -435,19 +441,71 @@ export default function ProductEditor() {
                 Show on product page
               </label>
             </div>
-            <p className="media-field__hint">Optional. Uses the same Key Specs layout as TOPBAR disposables. Add lines below, or upload a hero image.</p>
+            <p className="media-field__hint">Optional. Uses the same image layout as Product Features. Add product pictures here; they can be different sizes.</p>
             {product.showKeySpecs ? (
-              <MediaField
-                label="Key specs hero image (optional)"
-                accept="image/*"
-                hint={false}
-                value={product.keySpecHeroImage || ''}
-                onChange={(image) => setField('keySpecHeroImage', image)}
-              />
+              <>
+                {(product.keySpecShowcase || []).map((tile, index) => (
+                  <div key={`key-spec-${index}`} className="feature-tile-row">
+                    <MediaField
+                      label="Key spec image"
+                      accept="image/*"
+                      hint={false}
+                      value={tile.image || ''}
+                      onChange={(image) => {
+                        markEdited()
+                        setProduct((current) => ({
+                          ...current,
+                          keySpecShowcase: (current.keySpecShowcase || []).map((item, itemIndex) => (
+                            itemIndex === index ? { ...item, image } : item
+                          )),
+                        }))
+                      }}
+                    />
+                    <label className="admin-field">
+                      <span>Title (optional)</span>
+                      <input
+                        value={tile.title || ''}
+                        onChange={(event) => {
+                          markEdited()
+                          const title = event.target.value
+                          setProduct((current) => ({
+                            ...current,
+                            keySpecShowcase: (current.keySpecShowcase || []).map((item, itemIndex) => (
+                              itemIndex === index ? { ...item, title } : item
+                            )),
+                          }))
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--danger"
+                      onClick={() => setField('keySpecShowcase', (product.keySpecShowcase || []).filter((_, itemIndex) => itemIndex !== index))}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--ghost"
+                  onClick={() => setField('keySpecShowcase', [...(product.keySpecShowcase || []), { title: '', image: '' }])}
+                >
+                  Add key spec image
+                </button>
+                <label className="admin-remember">
+                  <input
+                    type="checkbox"
+                    checked={product.showKeySpecHeading !== false}
+                    onChange={(event) => setField('showKeySpecHeading', event.target.checked)}
+                  />
+                  Show Key Specs heading
+                </label>
+              </>
             ) : null}
             <label className="admin-field">
-              <span>Specs, one per line</span>
-              <textarea rows={5} value={specsText} onChange={(event) => { markEdited(); setSpecsText(event.target.value) }} />
+              <span>Short specs list (optional text, one per line)</span>
+              <textarea rows={4} value={specsText} onChange={(event) => { markEdited(); setSpecsText(event.target.value) }} />
             </label>
           </section>
         </div>

@@ -4,17 +4,25 @@
  * GitHub: https://github.com/bitraveneth
  * Contact: meetalex@protonmail.com
  */
+import { cleanFeatureTiles } from './productFeatureShowcase'
 
-const GENERIC_ICONS = ['puffs', 'port', 'battery', 'display', 'coil', 'airflow', 'coil', 'port']
+export function keySpecShowcaseTiles(product, activeVariant) {
+  const variantTiles = cleanFeatureTiles(activeVariant?.keySpecShowcase)
+  if (variantTiles.length) return variantTiles
 
-export function genericKeySpecCards(specs) {
-  return (specs || [])
-    .map((line) => String(line || '').trim())
-    .filter(Boolean)
-    .slice(0, 8)
-    .map((value, index) => ({
-      label: `Feature ${index + 1}`,
-      value,
-      icon: GENERIC_ICONS[index % GENERIC_ICONS.length],
-    }))
+  const productTiles = cleanFeatureTiles(product?.keySpecShowcase)
+  if (productTiles.length) return productTiles
+
+  const legacyTiles = cleanFeatureTiles(product?.featureShowcase)
+  if (legacyTiles.length) return legacyTiles
+
+  if (product?.keySpecHeroImage) {
+    return [{
+      title: '',
+      image: String(product.keySpecHeroImage),
+      showTitle: false,
+    }]
+  }
+
+  return []
 }

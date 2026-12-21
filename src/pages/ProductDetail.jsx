@@ -6,16 +6,17 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Battery, Cable, ChevronDown, Droplets, Gauge, Sparkles, Wind } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useCms } from '../contexts/useCms'
 import { getProductShareUrl } from '../lib/brandFilmShare'
 import { productDetailImageProps } from '../lib/responsiveImage'
 import { productIsActive } from '../lib/productCategories'
 import { productFeatureTiles, shouldShowProductFeatures } from '../lib/productFeatureShowcase'
 import { categoryExploreItems } from '../lib/productExplore'
-import { genericKeySpecCards } from '../lib/productKeySpecs'
+import { keySpecShowcaseTiles } from '../lib/productKeySpecs'
 import { clearProductImagePreload, preloadProductImage } from '../lib/productImagePreload'
 import ShareMenu from '../components/shared/ShareMenu'
+import FeatureShowcaseBoard from '../components/product/FeatureShowcaseBoard'
 
 function DetailCoverflow({ items }) {
   const [coverflowIndex, setCoverflowIndex] = useState(0)
@@ -168,7 +169,6 @@ function ProductDetail() {
     () => shouldShowProductFeatures(product, activeVariant),
     [product, activeVariant],
   )
-  const isSingleFeature = featureShowcaseTiles.length === 1
   const showProductFeaturesHeading = product && product.showProductFeaturesHeading !== false
   const isTopbar40000 = product?.slug === 'topbar-40000-puffs'
   const isTopbar8000 = product?.slug === 'topbar-8000-puffs'
@@ -185,60 +185,22 @@ function ProductDetail() {
           ? '60000'
           : ''
   const seriesSpecsTitle = `TOPBAR ${seriesPuffCount} Key Specs`
-  const productFeatureCards = isTopbar40000
-    ? [
-        { label: 'Puffs', value: 'Up to 40000', icon: 'puffs' },
-        { label: 'Charging Port', value: 'Type-C', icon: 'port' },
-        { label: 'Battery Capacity', value: '500 mAh', icon: 'battery' },
-        { label: 'Display', value: 'Battery + E-liquid', icon: 'display' },
-        { label: 'Coil', value: '1.0Ω Mesh', icon: 'coil' },
-        { label: 'Airflow', value: 'Smooth Draw', icon: 'airflow' },
-        { label: 'Nicotine Strength', value: '50 mg/mL', icon: 'coil' },
-        { label: 'Input', value: '5V DC, 1A', icon: 'port' },
-      ]
-    : isTopbar8000
-      ? [
-          { label: 'Puffs', value: 'Up to 8000', icon: 'puffs' },
-          { label: 'Charging Port', value: 'Type-C', icon: 'port' },
-          { label: 'Battery', value: 'Rechargeable', icon: 'battery' },
-          { label: 'Display', value: 'Digital Screen', icon: 'display' },
-          { label: 'Coil', value: '1.0Ω Mesh', icon: 'coil' },
-          { label: 'Airflow', value: 'Smooth Draw', icon: 'airflow' },
-          { label: 'Nicotine Strength', value: '50 mg/mL', icon: 'coil' },
-          { label: 'Input', value: '5V DC, 1A', icon: 'port' },
-        ]
-      : [
-          { label: 'Puffs', value: `Up to ${seriesPuffCount}`, icon: 'puffs' },
-          { label: 'Charging Port', value: 'Type-C', icon: 'port' },
-          { label: 'Battery', value: 'Rechargeable', icon: 'battery' },
-          { label: 'Display', value: 'Digital Screen', icon: 'display' },
-          { label: 'Coil', value: 'Mesh Coil', icon: 'coil' },
-          { label: 'Airflow', value: 'Smooth Draw', icon: 'airflow' },
-          { label: 'Nicotine Strength', value: '50 mg/mL', icon: 'coil' },
-          { label: 'Input', value: '5V DC, 1A', icon: 'port' },
-        ]
-  const seriesSpecsImage = isTopbar40000
-    ? '/images/products/topbar-40000-key-specs.webp'
-    : isTopbar8000
-      ? '/images/products/topbar-8000-key-specs.png'
-      : activeImage
   const relatedCarouselItems = useMemo(() => {
     const catalog = (merged.products?.items ?? []).filter(productIsActive)
     return product ? categoryExploreItems(catalog, product) : []
   }, [merged.products?.items, product])
 
-  const showKeySpecsSection = isTopbarSeries || (
-    product?.showKeySpecs === true && (
-      (product.specs || []).length > 0 || Boolean(product.keySpecHeroImage)
-    )
+  const keySpecTiles = useMemo(
+    () => (product ? keySpecShowcaseTiles(product, activeVariant) : []),
+    [product, activeVariant],
   )
+  const showKeySpecsSection = isTopbarSeries
+    ? keySpecTiles.length > 0
+    : (product?.showKeySpecs === true && keySpecTiles.length > 0)
   const keySpecsTitle = isTopbarSeries
     ? seriesSpecsTitle
     : `${product?.deviceName || product?.name || 'Product'} Key Specs`
-  const keySpecsHeroImage = isTopbarSeries
-    ? seriesSpecsImage
-    : (product?.keySpecHeroImage || product?.image || activeImage)
-  const keySpecCards = isTopbarSeries ? productFeatureCards : genericKeySpecCards(product?.specs)
+  const showKeySpecHeading = product?.showKeySpecHeading !== false
 
   if (!product) {
     return (
@@ -391,73 +353,24 @@ function ProductDetail() {
           </div>
         </div>
 
-        {!isTopbarSeries && showFeatureSection && (
-          <div className="detail-features">
-            {showProductFeaturesHeading && (
-              <h2 className="detail-section-title">Product Features</h2>
-            )}
-            <div
-              className={`detail-feature-board${isSingleFeature ? ' detail-feature-board--single' : ''} detail-feature-board--reveal`}
-            >
-              {featureShowcaseTiles.map((item, index) => {
-                const showTileTitle = item.showTitle !== false && Boolean(item.title)
-                const featureAlt = item.alt || (item.title ? String(item.title) : `${product.name} feature image`)
-                return (
-                  <article
-                    key={`${item.image}-${index}`}
-                    className={`detail-feature-tile ${item.className || ''}`.trim()}
-                  >
-                    <img src={item.image} alt={featureAlt} loading="lazy" decoding="async" />
-                    {showTileTitle && (
-                      <div className="detail-feature-tile__overlay">
-                        <h3>{item.title}</h3>
-                      </div>
-                    )}
-                  </article>
-                )
-              })}
-            </div>
-          </div>
-        )}
+        {!isTopbarSeries && showFeatureSection ? (
+          <FeatureShowcaseBoard
+            title="Product Features"
+            showHeading={showProductFeaturesHeading}
+            tiles={featureShowcaseTiles}
+            productName={product.name}
+          />
+        ) : null}
 
-        {showKeySpecsSection && (
-          <>
-            <h1 className="detail-spec-bento__title">{keySpecsTitle}</h1>
-            <div className="detail-spec-bento">
-              <div className="detail-spec-bento__grid">
-                <article
-                  className={`detail-spec-bento__hero${isTopbar40000 ? ' detail-spec-bento__hero--40000' : ''}${isTopbar8000 ? ' detail-spec-bento__hero--8000' : ''}${!isTopbarSeries ? ' detail-spec-bento__hero--catalog' : ''}`}
-                >
-                  <img
-                    src={keySpecsHeroImage}
-                    alt={`${product.name} product and package`}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </article>
-                <div className="detail-spec-bento__cards">
-                  {keySpecCards.map((item, idx) => (
-                    <article
-                      key={item.label}
-                      className={`detail-spec-bento__card ${idx < 2 ? 'detail-spec-bento__card--wide' : 'detail-spec-bento__card--mini'}`}
-                    >
-                      <div className="detail-spec-bento__icon" aria-hidden>
-                        {item.icon === 'puffs' && <Sparkles size={20} />}
-                        {item.icon === 'port' && <Cable size={20} />}
-                        {item.icon === 'battery' && <Battery size={20} />}
-                        {item.icon === 'display' && <Gauge size={20} />}
-                        {item.icon === 'coil' && <Droplets size={20} />}
-                        {item.icon === 'airflow' && <Wind size={20} />}
-                      </div>
-                      <p className="detail-spec-bento__label">{item.label}</p>
-                      <h4 className="detail-spec-bento__value">{item.value}</h4>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </>
-        )}
+        {showKeySpecsSection ? (
+          <FeatureShowcaseBoard
+            title={keySpecsTitle}
+            showHeading={showKeySpecHeading}
+            tiles={keySpecTiles}
+            productName={product.name}
+            boardClassName="detail-feature-board--key-specs"
+          />
+        ) : null}
 
         {relatedCarouselItems.length > 0 && (
           <div className="detail-related">

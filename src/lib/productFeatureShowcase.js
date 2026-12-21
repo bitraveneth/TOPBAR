@@ -5,7 +5,7 @@
  * Contact: meetalex@protonmail.com
  */
 
-function cleanTiles(list) {
+export function cleanFeatureTiles(list) {
   if (!Array.isArray(list)) return []
   return list
     .map((item) => ({
@@ -19,9 +19,9 @@ function cleanTiles(list) {
 }
 
 export function productFeatureTiles(product, activeVariant) {
-  const variantTiles = cleanTiles(activeVariant?.featureShowcase)
+  const variantTiles = cleanFeatureTiles(activeVariant?.featureShowcase)
   if (variantTiles.length) return variantTiles
-  return cleanTiles(product?.featureShowcase)
+  return cleanFeatureTiles(product?.featureShowcase)
 }
 
 export function shouldShowProductFeatures(product, activeVariant) {
