@@ -66,6 +66,40 @@ export function genericKeySpecCards(specs) {
     }))
 }
 
+export const FEATURE_ICON_OPTIONS = [
+  { id: 'puffs', label: 'Puffs' },
+  { id: 'port', label: 'Charging' },
+  { id: 'battery', label: 'Battery' },
+  { id: 'display', label: 'Display' },
+  { id: 'coil', label: 'Coil' },
+  { id: 'airflow', label: 'Airflow' },
+]
+
+export function dummyPodFeatureCards() {
+  return [
+    { label: 'Pod', value: 'Refillable pod', icon: 'puffs' },
+    { label: 'Charging', value: 'Type-C', icon: 'port' },
+    { label: 'Battery', value: 'Rechargeable', icon: 'battery' },
+    { label: 'Display', value: 'LED indicator', icon: 'display' },
+    { label: 'Coil', value: 'Mesh coil', icon: 'coil' },
+    { label: 'Draw', value: 'MTL airflow', icon: 'airflow' },
+    { label: 'Capacity', value: '2 mL', icon: 'puffs' },
+    { label: 'Output', value: '5V DC, 1A', icon: 'port' },
+  ]
+}
+
+export function productFeatureCards(product) {
+  const custom = (product?.featureCards || [])
+    .map((item) => ({
+      label: String(item?.label || '').trim(),
+      value: String(item?.value || item?.title || '').trim(),
+      icon: FEATURE_ICON_OPTIONS.some((option) => option.id === item?.icon) ? item.icon : 'puffs',
+    }))
+    .filter((item) => item.label || item.value)
+  if (custom.length) return custom
+  return dummyPodFeatureCards()
+}
+
 export function featureBentoCards(tiles) {
   return (tiles || []).slice(1).map((tile) => ({
     title: tile.title,

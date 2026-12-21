@@ -24,10 +24,8 @@ export function productFeatureTiles(product, activeVariant) {
   return cleanFeatureTiles(product?.featureShowcase)
 }
 
-export function shouldShowProductFeatures(product, activeVariant) {
+export function shouldShowProductFeatures(product) {
   if (!product || product.showFeatureShowcase === false) return false
-  const tiles = productFeatureTiles(product, activeVariant)
-  if (!tiles.length) return false
   if (product.showFeatureShowcase === true) return true
-  return tiles.length > 0
+  return (product.featureCards || []).length > 0 || productFeatureTiles(product).length > 0
 }

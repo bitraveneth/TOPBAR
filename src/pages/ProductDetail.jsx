@@ -11,9 +11,9 @@ import { useCms } from '../contexts/useCms'
 import { getProductShareUrl } from '../lib/brandFilmShare'
 import { productDetailImageProps } from '../lib/responsiveImage'
 import { productIsActive } from '../lib/productCategories'
-import { productFeatureTiles, shouldShowProductFeatures } from '../lib/productFeatureShowcase'
+import { shouldShowProductFeatures } from '../lib/productFeatureShowcase'
 import { categoryExploreItems } from '../lib/productExplore'
-import { featureBentoCards, genericKeySpecCards, seriesKeySpecCards, seriesKeySpecHero } from '../lib/productKeySpecs'
+import { genericKeySpecCards, productFeatureCards, seriesKeySpecCards, seriesKeySpecHero } from '../lib/productKeySpecs'
 import { clearProductImagePreload, preloadProductImage } from '../lib/productImagePreload'
 import ShareMenu from '../components/shared/ShareMenu'
 import SpecBento from '../components/product/SpecBento'
@@ -161,13 +161,9 @@ function ProductDetail() {
     return `Check out ${product.name}${flavorLine} on TOPBAR${tagline}`
   }, [product, multiFlavour, activeVariant])
 
-  const featureShowcaseTiles = useMemo(
-    () => (product ? productFeatureTiles(product, activeVariant) : []),
-    [product, activeVariant],
-  )
   const showFeatureSection = useMemo(
-    () => shouldShowProductFeatures(product, activeVariant),
-    [product, activeVariant],
+    () => shouldShowProductFeatures(product),
+    [product],
   )
   const showProductFeaturesHeading = product && product.showProductFeaturesHeading !== false
   const isTopbar40000 = product?.slug === 'topbar-40000-puffs'
@@ -202,8 +198,8 @@ function ProductDetail() {
   const keySpecsTitle = isTopbarSeries
     ? seriesSpecsTitle
     : `${product?.deviceName || product?.name || 'Product'} Key Specs`
-  const featureHeroImage = featureShowcaseTiles[0]?.image || product?.image || activeImage
-  const featureCards = featureBentoCards(featureShowcaseTiles)
+  const featureHeroImage = product?.image || activeImage
+  const featureCards = productFeatureCards(product)
 
   if (!product) {
     return (

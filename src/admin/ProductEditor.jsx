@@ -10,6 +10,7 @@ import MediaField from './cms/MediaField'
 import ConfirmDialog from './ConfirmDialog'
 import { saveDocument, useDocument } from './cms/useDocument'
 import { productCategories } from '../lib/productCategories'
+import { dummyPodFeatureCards, FEATURE_ICON_OPTIONS } from '../lib/productKeySpecs'
 
 const blank = {
   slug: '',
@@ -28,6 +29,7 @@ const blank = {
   active: true,
   showFeatureShowcase: false,
   featureShowcase: [],
+  featureCards: dummyPodFeatureCards(),
   showProductFeaturesHeading: true,
   showKeySpecs: false,
   keySpecHeroImage: '',
@@ -46,7 +48,8 @@ function productFrom(data, slug, isNew) {
   const next = structuredClone(found)
   if (!Array.isArray(next.colorVariants)) next.colorVariants = []
   if (!Array.isArray(next.featureShowcase)) next.featureShowcase = []
-  if (typeof next.showFeatureShowcase !== 'boolean') next.showFeatureShowcase = next.featureShowcase.length > 0
+  if (!Array.isArray(next.featureCards) || !next.featureCards.length) next.featureCards = dummyPodFeatureCards()
+  if (typeof next.showFeatureShowcase !== 'boolean') next.showFeatureShowcase = next.featureShowcase.length > 0 || next.featureCards.length > 0
   if (typeof next.showProductFeaturesHeading !== 'boolean') next.showProductFeaturesHeading = true
   if (typeof next.showKeySpecs !== 'boolean') next.showKeySpecs = false
   if (typeof next.keySpecHeroImage !== 'string') next.keySpecHeroImage = ''
@@ -156,6 +159,13 @@ export default function ProductEditor() {
       specs: specsText.split('\n').map((line) => line.trim()).filter(Boolean),
       showFeatureShowcase: Boolean(product.showFeatureShowcase),
       featureShowcase: cleanFeatureTiles(product.featureShowcase),
+      featureCards: (product.featureCards || [])
+        .map((item) => ({
+          label: String(item?.label || '').trim(),
+          value: String(item?.value || '').trim(),
+          icon: FEATURE_ICON_OPTIONS.some((option) => option.id === item?.icon) ? item.icon : 'puffs',
+        }))
+        .filter((item) => item.label || item.value),
       showProductFeaturesHeading: product.showProductFeaturesHeading !== false,
       showKeySpecs: Boolean(product.showKeySpecs),
       keySpecHeroImage: String(product.keySpecHeroImage || '').trim(),
@@ -302,47 +312,67 @@ export default function ProductEditor() {
                 Show on product page
               </label>
             </div>
-            <p className="media-field__hint">Optional. Uses the same layout as TOPBAR Key Specs. First image is the large product photo; the rest become smaller cards.</p>
+            <p className="media-field__hint">Optional. Same layout as Key Specs: product photo on the left, icon cards on the right. Dummy pod cards are in place until you replace them.</p>
             {product.showFeatureShowcase ? (
               <>
-                <p className="media-field__hint">Shared images for every flavor. You can add different images on each flavor row instead.</p>
-                {(product.featureShowcase || []).map((tile, index) => (
-                  <div key={`product-feature-${index}`} className="feature-tile-row">
-                    <MediaField
-                      label="Feature image"
-                      accept="image/*"
-                      hint={false}
-                      value={tile.image || ''}
-                      onChange={(image) => {
-                        markEdited()
-                        setProduct((current) => ({
-                          ...current,
-                          featureShowcase: (current.featureShowcase || []).map((item, itemIndex) => (
-                            itemIndex === index ? { ...item, image } : item
-                          )),
-                        }))
-                      }}
-                    />
+                {(product.featureCards || []).map((card, index) => (
+                  <div key={`feature-card-${index}`} className="feature-card-row">
                     <label className="admin-field">
-                      <span>Title (optional)</span>
+                      <span>Label</span>
                       <input
-                        value={tile.title || ''}
+                        value={card.label || ''}
                         onChange={(event) => {
                           markEdited()
-                          const title = event.target.value
+                          const label = event.target.value
                           setProduct((current) => ({
                             ...current,
-                            featureShowcase: (current.featureShowcase || []).map((item, itemIndex) => (
-                              itemIndex === index ? { ...item, title } : item
+                            featureCards: (current.featureCards || []).map((item, itemIndex) => (
+                              itemIndex === index ? { ...item, label } : item
                             )),
                           }))
                         }}
                       />
                     </label>
+                    <label className="admin-field">
+                      <span>Value</span>
+                      <input
+                        value={card.value || ''}
+                        onChange={(event) => {
+                          markEdited()
+                          const value = event.target.value
+                          setProduct((current) => ({
+                            ...current,
+                            featureCards: (current.featureCards || []).map((item, itemIndex) => (
+                              itemIndex === index ? { ...item, value } : item
+                            )),
+                          }))
+                        }}
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>Icon</span>
+                      <select
+                        value={card.icon || 'puffs'}
+                        onChange={(event) => {
+                          markEdited()
+                          const icon = event.target.value
+                          setProduct((current) => ({
+                            ...current,
+                            featureCards: (current.featureCards || []).map((item, itemIndex) => (
+                              itemIndex === index ? { ...item, icon } : item
+                            )),
+                          }))
+                        }}
+                      >
+                        {FEATURE_ICON_OPTIONS.map((option) => (
+                          <option key={option.id} value={option.id}>{option.label}</option>
+                        ))}
+                      </select>
+                    </label>
                     <button
                       type="button"
                       className="admin-btn admin-btn--danger"
-                      onClick={() => setField('featureShowcase', (product.featureShowcase || []).filter((_, itemIndex) => itemIndex !== index))}
+                      onClick={() => setField('featureCards', (product.featureCards || []).filter((_, itemIndex) => itemIndex !== index))}
                     >
                       Remove
                     </button>
@@ -351,9 +381,9 @@ export default function ProductEditor() {
                 <button
                   type="button"
                   className="admin-btn admin-btn--ghost"
-                  onClick={() => setField('featureShowcase', [...(product.featureShowcase || []), { title: '', image: '' }])}
+                  onClick={() => setField('featureCards', [...(product.featureCards || []), { label: '', value: '', icon: 'puffs' }])}
                 >
-                  Add shared feature image
+                  Add feature card
                 </button>
                 <label className="admin-remember">
                   <input
@@ -387,44 +417,6 @@ export default function ProductEditor() {
                   </label>
                   <button type="button" className="admin-btn admin-btn--danger" onClick={() => setField('colorVariants', product.colorVariants.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
                 </div>
-                {product.showFeatureShowcase ? (
-                  <div className="flavor-features">
-                    <p className="media-field__hint">Optional feature images for this flavor only. These replace the shared images when this flavor is selected.</p>
-                    {(variant.featureShowcase || []).map((tile, tileIndex) => (
-                      <div key={`${index}-feature-${tileIndex}`} className="feature-tile-row">
-                        <MediaField
-                          label="Flavor feature image"
-                          accept="image/*"
-                          hint={false}
-                          value={tile.image || ''}
-                          onChange={(image) => {
-                            const next = [...(variant.featureShowcase || [])]
-                            next[tileIndex] = { ...next[tileIndex], image }
-                            setVariant(index, { featureShowcase: next })
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="admin-btn admin-btn--danger"
-                          onClick={() => setVariant(index, {
-                            featureShowcase: (variant.featureShowcase || []).filter((_, itemIndex) => itemIndex !== tileIndex),
-                          })}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn--ghost"
-                      onClick={() => setVariant(index, {
-                        featureShowcase: [...(variant.featureShowcase || []), { title: '', image: '' }],
-                      })}
-                    >
-                      Add flavor feature image
-                    </button>
-                  </div>
-                ) : null}
               </div>
             ))}
           </section>

@@ -1302,6 +1302,22 @@ html:has(.admin-login) body,
   padding: 0.7rem 0;
   border-top: 1px solid var(--line);
 }
+.feature-card-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 140px auto;
+  gap: 0.55rem;
+  align-items: end;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+.feature-card-row select {
+  width: 100%;
+  background: #070907;
+  color: var(--text-primary);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
 .flavor-features {
   grid-column: 1 / -1;
   display: grid;
@@ -1348,7 +1364,8 @@ html:has(.admin-login) body,
   .cms-grid--variant,
   .section-row,
   .flavor-row__meta,
-  .feature-tile-row { grid-template-columns: 1fr; }
+  .feature-tile-row,
+  .feature-card-row { grid-template-columns: 1fr; }
   .product-editor__bar { align-items: stretch; }
   .product-filters { align-items: stretch; }
   .product-filters__group { width: 100%; }
