@@ -24,6 +24,7 @@ const blank = {
   colorVariants: [],
   featured: false,
   isNew: true,
+  active: true,
 }
 
 function slugify(value) {
@@ -133,6 +134,7 @@ export default function ProductEditor() {
       deviceName: String(product.deviceName || '').trim(),
       category,
       strength: String(product.strength || '').trim(),
+      active: product.active !== false,
       specs: specsText.split('\n').map((line) => line.trim()).filter(Boolean),
       colorVariants: (product.colorVariants || []).filter((variant) => variant.name?.trim()),
     }
@@ -232,6 +234,7 @@ export default function ProductEditor() {
             <div className="cms-checks">
               <label className="admin-remember"><input type="checkbox" checked={Boolean(product.featured)} onChange={(event) => setField('featured', event.target.checked)} /> Featured</label>
               <label className="admin-remember"><input type="checkbox" checked={Boolean(product.isNew)} onChange={(event) => setField('isNew', event.target.checked)} /> Mark as new</label>
+              <label className="admin-remember"><input type="checkbox" checked={product.active !== false} onChange={(event) => setField('active', event.target.checked)} /> Active on the website</label>
             </div>
           </section>
 

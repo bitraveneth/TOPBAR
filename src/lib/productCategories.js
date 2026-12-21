@@ -4,6 +4,10 @@
  * GitHub: https://github.com/bitraveneth
  * Contact: meetalex@protonmail.com
  */
+export function productIsActive(product) {
+  return product?.active !== false
+}
+
 export function productCategories(doc) {
   const named = Array.isArray(doc?.categories) ? doc.categories : []
   const fromItems = (doc?.items || []).map((item) => item?.category).filter(Boolean)

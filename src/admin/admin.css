@@ -1096,7 +1096,16 @@ html:has(.admin-login) body,
 .product-row__copy { display: grid; gap: 0.2rem; min-width: 0; }
 .product-row__copy strong { color: var(--text-primary); }
 .product-row__copy > span { color: var(--text-muted); font-size: 0.8rem; }
+.product-row.is-inactive { opacity: 0.72; }
+.product-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
 .product-row__edit {
+  display: inline-flex;
+  align-items: center;
   color: #142006;
   background: #d6ff3e;
   border-radius: 999px;
@@ -1164,7 +1173,7 @@ html:has(.admin-login) body,
   .flavor-row__meta { grid-template-columns: 1fr; }
   .product-editor__bar { align-items: stretch; }
   .product-row { grid-template-columns: 72px minmax(0, 1fr); }
-  .product-row__edit { grid-column: 2; justify-self: start; }
+  .product-row__actions { grid-column: 2; justify-content: flex-start; }
   .product-editor__layout,
   .cms-grid { grid-template-columns: 1fr; }
   .product-editor__side { position: static; }

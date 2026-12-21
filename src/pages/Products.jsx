@@ -8,7 +8,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductShowcase from '../components/sections/ProductShowcase'
 import { useCms } from '../contexts/useCms'
-import { productCategories } from '../lib/productCategories'
+import { productCategories, productIsActive } from '../lib/productCategories'
 
 const SHOWCASE_ACCENT_BY_SLUG = {
   'topbar-8000-puffs': '#CCFF00',
@@ -24,7 +24,12 @@ function Products() {
   const home = merged.home || {}
   const [params, setParams] = useSearchParams()
   const activeCategory = params.get('cat') || ''
-  const categories = productCategories(merged.products)
+  const activeItems = useMemo(
+    () => (merged.products?.items ?? []).filter(productIsActive),
+    [merged.products?.items],
+  )
+  const categories = productCategories({ categories: merged.products?.categories, items: activeItems })
+    .filter((name) => activeItems.some((product) => String(product.category || '').toLowerCase() === name.toLowerCase()))
   const featuredProductSlugs = useMemo(
     () => Array.from(new Set([...(home.featuredProductSlugs || []), ...REQUIRED_TOPBAR_SLUGS])),
     [home.featuredProductSlugs],
@@ -32,7 +37,7 @@ function Products() {
 
   const coreProducts = useMemo(
     () => {
-      const productsList = (merged.products?.items ?? []).filter((product) => !activeCategory || product.category === activeCategory)
+      const productsList = activeItems.filter((product) => !activeCategory || product.category === activeCategory)
       const featured = featuredProductSlugs
         .map((slug) => productsList.find((product) => product.slug === slug))
         .filter(Boolean)
@@ -48,7 +53,7 @@ function Products() {
         link: `/products/${product.slug}`,
       }))
     },
-    [merged.products?.items, featuredProductSlugs, activeCategory],
+    [activeItems, featuredProductSlugs, activeCategory],
   )
 
   return (

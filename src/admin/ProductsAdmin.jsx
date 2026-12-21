@@ -8,7 +8,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { saveDocument, useDocument } from './cms/useDocument'
-import { productCategories } from '../lib/productCategories'
+import { productCategories, productIsActive } from '../lib/productCategories'
 
 function FlavorChips({ flavors }) {
   const shown = flavors.slice(0, 5)
@@ -35,6 +35,8 @@ export default function ProductsAdmin() {
   const [newCategory, setNewCategory] = useState('')
   const [categoryError, setCategoryError] = useState('')
   const [savingCategory, setSavingCategory] = useState(false)
+  const [busySlug, setBusySlug] = useState('')
+  const [actionError, setActionError] = useState('')
   const shown = filter === 'All' ? items : items.filter((product) => product.category === filter)
 
   async function addCategory(event) {
@@ -62,16 +64,54 @@ export default function ProductsAdmin() {
     }
   }
 
+  async function saveItems(nextItems) {
+    const saved = await saveDocument('products', { ...data, items: nextItems })
+    setData(saved.data)
+  }
+
+  async function setActive(product, active) {
+    if (!synced) {
+      setActionError('The catalog is still loading. Try again in a moment.')
+      return
+    }
+    setBusySlug(product.slug)
+    setActionError('')
+    try {
+      await saveItems(items.map((item) => (item.slug === product.slug ? { ...item, active } : item)))
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setBusySlug('')
+    }
+  }
+
+  async function removeProduct(product) {
+    if (!window.confirm(`Delete ${product.name}? This removes it from the website.`)) return
+    if (!synced) {
+      setActionError('The catalog is still loading. Try again in a moment.')
+      return
+    }
+    setBusySlug(product.slug)
+    setActionError('')
+    try {
+      await saveItems(items.filter((item) => item.slug !== product.slug))
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setBusySlug('')
+    }
+  }
+
   return (
     <div className="admin-page cms-stack">
       <header className="admin-page__head">
         <div>
           <h1>Products</h1>
-          <p>Open a product to change its photo, category, and flavors. Add a category here, then use it on a product.</p>
+          <p>Edit a product, deactivate it to hide it from the website, or delete it. Add a category here, then use it on a product.</p>
         </div>
         <Link className="admin-btn" to="/admin/products/new"><Plus size={15} /> New product</Link>
       </header>
-      {error ? <p className="admin-error">{error}</p> : null}
+      {error || actionError ? <p className="admin-error">{error || actionError}</p> : null}
 
       <section className="cms-card">
         <h2>Categories</h2>
@@ -91,16 +131,24 @@ export default function ProductsAdmin() {
       <div className="product-list">
         {shown.map((product) => {
           const flavors = product.colorVariants || []
+          const active = productIsActive(product)
+          const busy = busySlug === product.slug
           return (
-            <Link key={product.slug} className="product-row" to={`/admin/products/${product.slug}`}>
+            <article key={product.slug} className={`product-row${active ? '' : ' is-inactive'}`}>
               {product.image ? <img src={product.image} alt="" /> : <span className="media-thumb media-thumb--empty">None</span>}
               <span className="product-row__copy">
                 <strong>{product.name}</strong>
-                <span>{product.deviceName ? `${product.deviceName} · ` : ''}{product.category || 'Uncategorized'}{product.strength ? ` · ${product.strength}` : ''} · {flavors.length} flavor{flavors.length === 1 ? '' : 's'}</span>
+                <span>{active ? 'Active' : 'Inactive'} · {product.deviceName ? `${product.deviceName} · ` : ''}{product.category || 'Uncategorized'}{product.strength ? ` · ${product.strength}` : ''} · {flavors.length} flavor{flavors.length === 1 ? '' : 's'}</span>
                 <span className="flavor-chips"><FlavorChips flavors={flavors} /></span>
               </span>
-              <span className="product-row__edit">Edit</span>
-            </Link>
+              <span className="product-row__actions">
+                <Link className="product-row__edit" to={`/admin/products/${product.slug}`}>Edit</Link>
+                <button type="button" className="admin-btn admin-btn--ghost" disabled={busy || !synced} onClick={() => setActive(product, !active)}>
+                  {busy ? 'Saving…' : active ? 'Deactivate' : 'Activate'}
+                </button>
+                <button type="button" className="admin-btn admin-btn--danger" disabled={busy || !synced} onClick={() => removeProduct(product)}>Delete</button>
+              </span>
+            </article>
           )
         })}
       </div>

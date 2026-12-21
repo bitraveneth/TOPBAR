@@ -18,6 +18,7 @@ const NewsletterSignup = lazy(() => import('../components/sections/NewsletterSig
 
 import { useCms } from '../contexts/useCms'
 import { buildFlavorShuffleSeed, seededShuffle } from '../lib/shuffleFlavors'
+import { productIsActive } from '../lib/productCategories'
 
 const DESKTOP_TOPBAR_ZOOM_MQ = '(min-width: 769px)'
 
@@ -40,7 +41,7 @@ function Home() {
 
   const coreProducts = useMemo(
     () => {
-      const productsList = merged.products?.items ?? []
+      const productsList = (merged.products?.items ?? []).filter(productIsActive)
       return featuredProductSlugs
         .map((slug) => productsList.find((product) => product.slug === slug))
         .filter(Boolean)
@@ -59,7 +60,7 @@ function Home() {
   )
 
   const bestFlavorGroups = useMemo(() => {
-    const productsList = merged.products?.items ?? []
+    const productsList = (merged.products?.items ?? []).filter(productIsActive)
     const flavorOrderBySlug = home.flavorOrderBySlug || {}
     const products = featuredProductSlugs
       .map((slug) => productsList.find((product) => product.slug === slug))

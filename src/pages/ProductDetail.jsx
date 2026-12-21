@@ -10,6 +10,7 @@ import { Battery, Cable, ChevronDown, Droplets, Gauge, Sparkles, Wind } from 'lu
 import { useCms } from '../contexts/useCms'
 import { getProductShareUrl } from '../lib/brandFilmShare'
 import { productDetailImageProps } from '../lib/responsiveImage'
+import { productIsActive } from '../lib/productCategories'
 import { clearProductImagePreload, preloadProductImage } from '../lib/productImagePreload'
 import ShareMenu from '../components/shared/ShareMenu'
 
@@ -93,7 +94,7 @@ function DetailCoverflow({ items }) {
 
 function ProductDetail() {
   const { merged } = useCms()
-  const catalog = merged.products?.items ?? []
+  const catalog = (merged.products?.items ?? []).filter(productIsActive)
   const slugAliasMap = merged.products?.slugAliases ?? {}
   const { slug } = useParams()
   const resolvedSlug = slugAliasMap[slug] || slug
@@ -230,13 +231,13 @@ function ProductDetail() {
       : activeImage
   const related = useMemo(() => {
     if (!product) return []
-    const catalog = merged.products?.items ?? []
+    const catalog = (merged.products?.items ?? []).filter(productIsActive)
     return catalog.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 3)
   }, [merged.products?.items, product])
 
   const relatedCarouselItems = useMemo(() => {
     if (!product) return []
-    const catalog = merged.products?.items ?? []
+    const catalog = (merged.products?.items ?? []).filter(productIsActive)
 
     if (isTopbarSeries) {
       const topbarSeriesSlugs = ['topbar-40000-puffs', 'topbar-8000-puffs', 'topbar-50000-puffs', 'topbar-60000-puffs']
