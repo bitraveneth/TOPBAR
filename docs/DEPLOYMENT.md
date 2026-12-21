@@ -215,15 +215,15 @@ sudo ufw enable
 
 v3.1.0 adds catalog tools in the admin desk (categories, product status, homepage Our Products). Verification codes, imports, and check history stay in the same Postgres database.
 
-Use `npx prisma migrate deploy` only. Do **not** run `prisma migrate reset` or drop the database. Keep the existing `.env` and `DATABASE_URL`. Full steps are in [RELEASE-v3.1.0.md](./RELEASE-v3.1.0.md).
+Use `npm run db:deploy` only (Prisma ORM 6 against this repo's `prisma/schema.prisma`). Do **not** run `prisma migrate reset` or drop the database. Keep the existing `.env` and `DATABASE_URL`. Full steps are in [RELEASE-v3.1.0.md](./RELEASE-v3.1.0.md).
 
 ```bash
 cd /var/www/topbar
 git fetch --tags
 git checkout v3.1.0
 npm ci
-npx prisma generate
-npx prisma migrate deploy
+npm run db:generate
+npm run db:deploy
 npm run build
 ```
 
@@ -288,6 +288,19 @@ From v3.0.0, copy `.env.example` to `.env` on the server and fill it in. Do not 
 | `PORT` | API port, default `4000` |
 
 Set `NODE_ENV=production` when you start the API so the sign-in cookie is marked Secure.
+
+---
+
+## Prisma Cloud (GitHub)
+
+The GitHub repository is connected to the Prisma project **topbar**. Pushes run [`.github/workflows/prisma-deploy.yml`](../.github/workflows/prisma-deploy.yml):
+
+- Push to the default branch deploys **production**.
+- Push to any other branch deploys a **preview**.
+
+The Composer module is also named `topbar`. Before the first deploy succeeds, set these platform variables on the Prisma project (`production` and `preview` groups): `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `IP_HASH_SALT`.
+
+Prisma Cloud provisions its own Postgres. That database starts empty and does **not** replace the VPS database. Verification codes and imports on the VPS stay there. Do not run `prisma migrate reset`.
 
 ---
 
