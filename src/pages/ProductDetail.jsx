@@ -11,6 +11,7 @@ import { useCms } from '../contexts/useCms'
 import { getProductShareUrl } from '../lib/brandFilmShare'
 import { productDetailImageProps } from '../lib/responsiveImage'
 import { productIsActive } from '../lib/productCategories'
+import { productFeatureTiles, shouldShowProductFeatures } from '../lib/productFeatureShowcase'
 import { clearProductImagePreload, preloadProductImage } from '../lib/productImagePreload'
 import ShareMenu from '../components/shared/ShareMenu'
 
@@ -157,24 +158,14 @@ function ProductDetail() {
     return `Check out ${product.name}${flavorLine} on TOPBAR${tagline}`
   }, [product, multiFlavour, activeVariant])
 
-  const featureShowcaseTiles = useMemo(() => {
-    if (!product) return []
-    const fallbackImage = 'https://placehold.co/1200x800/0b1120/9fb3d8?text=Feature+Image'
-    const sourceTiles =
-      Array.isArray(product.featureShowcase) && product.featureShowcase.length > 0
-        ? product.featureShowcase
-        : (product.specs || []).slice(0, 5).map((spec) => ({
-            title: spec,
-            image: fallbackImage,
-          }))
-
-    return sourceTiles.length > 0
-      ? sourceTiles
-      : [{
-          title: 'Product Features',
-          image: fallbackImage,
-        }]
-  }, [product])
+  const featureShowcaseTiles = useMemo(
+    () => (product ? productFeatureTiles(product, activeVariant) : []),
+    [product, activeVariant],
+  )
+  const showFeatureSection = useMemo(
+    () => shouldShowProductFeatures(product, activeVariant),
+    [product, activeVariant],
+  )
   const isSingleFeature = featureShowcaseTiles.length === 1
   const showProductFeaturesHeading = product && product.showProductFeaturesHeading !== false
   const isTopbar40000 = product?.slug === 'topbar-40000-puffs'
@@ -424,7 +415,7 @@ function ProductDetail() {
           </div>
         </div>
 
-        {!isTopbarSeries && (
+        {!isTopbarSeries && showFeatureSection && (
           <div className="detail-features">
             {showProductFeaturesHeading && (
               <h2 className="detail-section-title">Product Features</h2>

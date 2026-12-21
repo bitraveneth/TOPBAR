@@ -26,6 +26,9 @@ const blank = {
   featured: false,
   isNew: true,
   active: true,
+  showFeatureShowcase: false,
+  featureShowcase: [],
+  showProductFeaturesHeading: true,
 }
 
 function slugify(value) {
@@ -38,7 +41,24 @@ function productFrom(data, slug, isNew) {
   if (!found) return null
   const next = structuredClone(found)
   if (!Array.isArray(next.colorVariants)) next.colorVariants = []
+  if (!Array.isArray(next.featureShowcase)) next.featureShowcase = []
+  if (typeof next.showFeatureShowcase !== 'boolean') next.showFeatureShowcase = next.featureShowcase.length > 0
+  if (typeof next.showProductFeaturesHeading !== 'boolean') next.showProductFeaturesHeading = true
+  next.colorVariants = next.colorVariants.map((variant) => ({
+    ...variant,
+    featureShowcase: Array.isArray(variant.featureShowcase) ? variant.featureShowcase : [],
+  }))
   return next
+}
+
+function cleanFeatureTiles(list) {
+  return (list || [])
+    .map((item) => ({
+      title: String(item?.title || '').trim(),
+      image: String(item?.image || '').trim(),
+      showTitle: item?.showTitle !== false,
+    }))
+    .filter((item) => item.image)
 }
 
 export default function ProductEditor() {
@@ -126,7 +146,15 @@ export default function ProductEditor() {
       strength: String(product.strength || '').trim(),
       active: product.active !== false,
       specs: specsText.split('\n').map((line) => line.trim()).filter(Boolean),
-      colorVariants: (product.colorVariants || []).filter((variant) => variant.name?.trim()),
+      showFeatureShowcase: Boolean(product.showFeatureShowcase),
+      featureShowcase: cleanFeatureTiles(product.featureShowcase),
+      showProductFeaturesHeading: product.showProductFeaturesHeading !== false,
+      colorVariants: (product.colorVariants || [])
+        .filter((variant) => variant.name?.trim())
+        .map((variant) => ({
+          ...variant,
+          featureShowcase: cleanFeatureTiles(variant.featureShowcase),
+        })),
     }
     setSaving(true)
     setError('')
@@ -252,6 +280,83 @@ export default function ProductEditor() {
 
           <section className="cms-card">
             <div className="cms-card__head">
+              <h2>Product features</h2>
+              <label className="admin-remember">
+                <input
+                  type="checkbox"
+                  checked={Boolean(product.showFeatureShowcase)}
+                  onChange={(event) => setField('showFeatureShowcase', event.target.checked)}
+                />
+                Show on product page
+              </label>
+            </div>
+            <p className="media-field__hint">Optional. Leave off unless this product needs feature images under the main photo.</p>
+            {product.showFeatureShowcase ? (
+              <>
+                <p className="media-field__hint">Shared images for every flavor. You can add different images on each flavor row instead.</p>
+                {(product.featureShowcase || []).map((tile, index) => (
+                  <div key={`product-feature-${index}`} className="feature-tile-row">
+                    <MediaField
+                      label="Feature image"
+                      accept="image/*"
+                      hint={false}
+                      value={tile.image || ''}
+                      onChange={(image) => {
+                        markEdited()
+                        setProduct((current) => ({
+                          ...current,
+                          featureShowcase: (current.featureShowcase || []).map((item, itemIndex) => (
+                            itemIndex === index ? { ...item, image } : item
+                          )),
+                        }))
+                      }}
+                    />
+                    <label className="admin-field">
+                      <span>Title (optional)</span>
+                      <input
+                        value={tile.title || ''}
+                        onChange={(event) => {
+                          markEdited()
+                          const title = event.target.value
+                          setProduct((current) => ({
+                            ...current,
+                            featureShowcase: (current.featureShowcase || []).map((item, itemIndex) => (
+                              itemIndex === index ? { ...item, title } : item
+                            )),
+                          }))
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--danger"
+                      onClick={() => setField('featureShowcase', (product.featureShowcase || []).filter((_, itemIndex) => itemIndex !== index))}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--ghost"
+                  onClick={() => setField('featureShowcase', [...(product.featureShowcase || []), { title: '', image: '' }])}
+                >
+                  Add shared feature image
+                </button>
+                <label className="admin-remember">
+                  <input
+                    type="checkbox"
+                    checked={product.showProductFeaturesHeading !== false}
+                    onChange={(event) => setField('showProductFeaturesHeading', event.target.checked)}
+                  />
+                  Show “Product Features” heading
+                </label>
+              </>
+            ) : null}
+          </section>
+
+          <section className="cms-card">
+            <div className="cms-card__head">
               <h2>Flavors</h2>
               <button type="button" className="admin-btn admin-btn--ghost" onClick={() => setField('colorVariants', [...(product.colorVariants || []), { name: '', hex: '#CCFF00', image: '' }])}>Add flavor</button>
             </div>
@@ -270,6 +375,44 @@ export default function ProductEditor() {
                   </label>
                   <button type="button" className="admin-btn admin-btn--danger" onClick={() => setField('colorVariants', product.colorVariants.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
                 </div>
+                {product.showFeatureShowcase ? (
+                  <div className="flavor-features">
+                    <p className="media-field__hint">Optional feature images for this flavor only. These replace the shared images when this flavor is selected.</p>
+                    {(variant.featureShowcase || []).map((tile, tileIndex) => (
+                      <div key={`${index}-feature-${tileIndex}`} className="feature-tile-row">
+                        <MediaField
+                          label="Flavor feature image"
+                          accept="image/*"
+                          hint={false}
+                          value={tile.image || ''}
+                          onChange={(image) => {
+                            const next = [...(variant.featureShowcase || [])]
+                            next[tileIndex] = { ...next[tileIndex], image }
+                            setVariant(index, { featureShowcase: next })
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="admin-btn admin-btn--danger"
+                          onClick={() => setVariant(index, {
+                            featureShowcase: (variant.featureShowcase || []).filter((_, itemIndex) => itemIndex !== tileIndex),
+                          })}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost"
+                      onClick={() => setVariant(index, {
+                        featureShowcase: [...(variant.featureShowcase || []), { title: '', image: '' }],
+                      })}
+                    >
+                      Add flavor feature image
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ))}
           </section>
