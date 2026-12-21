@@ -6,6 +6,19 @@
  */
 import { PrismaClient } from '@prisma/client'
 
-const prisma = new PrismaClient()
+function getClient() {
+  if (!globalThis.__topbarPrisma) {
+    globalThis.__topbarPrisma = new PrismaClient()
+  }
+  return globalThis.__topbarPrisma
+}
+
+const prisma = new Proxy(/** @type {import('@prisma/client').PrismaClient} */ ({}), {
+  get(_target, property) {
+    const client = getClient()
+    const value = client[property]
+    return typeof value === 'function' ? value.bind(client) : value
+  },
+})
 
 export default prisma

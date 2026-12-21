@@ -30,8 +30,8 @@ This updates that admin row only. It does not migrate, reset, or delete the data
 git fetch --tags
 git checkout v3.1.1
 npm ci
-npx prisma generate
-npx prisma migrate deploy
+npm run db:generate
+npm run db:deploy
 npm run build
 ```
 

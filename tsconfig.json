@@ -18,5 +18,13 @@
     "resolveJsonModule": true,
     "verbatimModuleSyntax": false
   },
-  "include": ["src", "vite.config.js"]
+  "include": [
+    "src",
+    "server",
+    "module.ts",
+    "service.ts",
+    "prisma.config.ts",
+    "tsdown.config.ts",
+    "vite.config.js"
+  ]
 }
